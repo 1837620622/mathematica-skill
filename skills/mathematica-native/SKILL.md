@@ -25,8 +25,8 @@ mathematica-skill doctor --json
 安装与检查（不需要先克隆仓库；已装好 `mathematica-skill` 命令的可跳过前两行）：
 
 ```bash
-npx mathematica-skill doctor --json           # 不安装，直接用；也可 npx mathematica-skill@0.1.3 ... 锁版本
-npm i -g mathematica-skill                    # 长期使用；也可以 pip install mathematica-skill
+npx -y github:1837620622/mathematica-skill doctor --json   # 不安装，直接用；也可在仓库地址后加 #v0.1.3 锁版本
+npm i -g ./mathematica-skill-0.1.3.tgz                      # 长期使用：从 GitHub Release 下载 tgz 后全局安装
 mathematica-skill install --mcp-client opencode --dry-run
 mathematica-skill install --mcp-client opencode
 ```

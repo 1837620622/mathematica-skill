@@ -1,14 +1,14 @@
 # 安装与接入 / Installation
 
-三种入口，装完立刻能用；不需要再单独 `pip install`，也不需要联网下载第二次。
+**截至 v0.1.3，本包还没有发布到 npm 和 PyPI**：`npx mathematica-skill`、`npm i -g mathematica-skill`、`pip install mathematica-skill` 目前都会 404。下面三种入口都从 GitHub 取同一版本，行为完全一致（同一套 Python 调度层 + 同一批 Wolfram 脚本 + 同一个 Skill）：
 
 | 方式 | 命令 | 适合 |
 | --- | --- | --- |
-| npx（不装） | `npx mathematica-skill doctor` | 试一下、临时用 |
-| npm 全局 | `npm i -g mathematica-skill` | 长期用，`mathematica-skill` 直接可用 |
-| pip | `pip install mathematica-skill` | Python 项目里用，或想锁版本 |
+| npx（不装，直接从 GitHub） | `npx -y github:1837620622/mathematica-skill doctor` | 试一下、临时用 |
+| Release 资产全局安装 | 下载 [mathematica-skill-0.1.3.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.3/mathematica-skill-0.1.3.tgz)，再 `npm i -g ./mathematica-skill-0.1.3.tgz` | 长期用，`mathematica-skill` 直接可用 |
+| 源码安装（pip） | `git clone https://github.com/1837620622/mathematica-skill.git && cd mathematica-skill && pip install .` | Python 项目里用，或改代码 |
 
-三者的行为完全一致：同一套 Python 调度层 + 同一批 Wolfram 脚本 + 同一个 Skill。
+发布到 npm / PyPI 之后，`npx mathematica-skill` 与 `pip install mathematica-skill` 即可使用；当前版本按上表操作。
 
 ## 前置条件
 
@@ -25,42 +25,40 @@ brew install python@3.12
 # 或从 python.org 下载安装包
 ```
 
-## npx
+## npx（GitHub）
 
 ```bash
-npx mathematica-skill doctor --frontend
-npx mathematica-skill example --write task.json
-npx mathematica-skill run task.json --out work
-npx mathematica-skill install --mcp-client claude
+npx -y github:1837620622/mathematica-skill doctor --frontend
+npx -y github:1837620622/mathematica-skill example --write task.json
+npx -y github:1837620622/mathematica-skill run task.json --out work
+npx -y github:1837620622/mathematica-skill install --mcp-client claude
 ```
 
-想固定版本写 `npx mathematica-skill@0.1.3 ...`。
+想固定版本写 `github:1837620622/mathematica-skill#v0.1.3`。
 
-## npm 全局
+## npm 全局（Release 资产）
 
 ```bash
-npm i -g mathematica-skill
+curl -LO https://github.com/1837620622/mathematica-skill/releases/download/v0.1.3/mathematica-skill-0.1.3.tgz
+npm i -g ./mathematica-skill-0.1.3.tgz
 mathematica-skill doctor --frontend
 ```
 
 Apple Silicon 上全局 bin 在 `/opt/homebrew/bin`，Intel Mac 在 `/usr/local/bin`。
 终端能找到但 GUI 里的 Agent 找不到时，直接用 `npx`，或在 MCP 配置里写绝对路径。
 
-## pip
-
-```bash
-pip install mathematica-skill
-mathematica-skill doctor --frontend
-```
-
-安装时会把 `wolfram/`、`skills/`、`assets/` 一起装到 `<prefix>/share/mathematica-skill/`，
-所以 `install` 和 `run` 都能找到它们。从源码装：
+## pip（源码）
 
 ```bash
 git clone https://github.com/1837620622/mathematica-skill.git
 cd mathematica-skill
-pip install -e ".[dev]"
+pip install .
+mathematica-skill doctor --frontend
 ```
+
+安装时会把 `wolfram/`、`skills/`、`assets/` 一起装到 `<prefix>/share/mathematica-skill/`，
+所以 `install` 和 `run` 都能找到它们。要改代码用 `pip install -e ".[dev]"`。
+PyPI 上还没有这个包，`pip install mathematica-skill` 目前会 404。
 
 ## 装完立刻能用
 
@@ -131,7 +129,7 @@ v0.1.2 及之前留下的旧备份仍可回滚，排在新的带序号快照之�
 
 | 现象 | 处理 |
 | --- | --- |
-| `找不到 Python 3.10 或更高版本` | 装新版 Python，或 `MATHEMATICA_SKILL_PYTHON=/path/to/python3 npx mathematica-skill ...` |
+| `找不到 Python 3.10 或更高版本` | 装新版 Python，或 `MATHEMATICA_SKILL_PYTHON=/path/to/python3 npx -y github:1837620622/mathematica-skill ...` |
 | `ENGINE_NOT_FOUND` | 装 Mathematica/Wolfram Engine；或设 `MATHEMATICA_KERNEL` 指向 `WolframKernel` |
 | `FRONTEND_UNAVAILABLE` | 见上面 macOS 第 1、2 条 |
 | `LICENSE_UNAVAILABLE` | 在 Mathematica 里激活后再试；本工具不碰激活信息 |

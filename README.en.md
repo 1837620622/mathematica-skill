@@ -1,21 +1,21 @@
 # mathematica-skill
 
+<p align="center"><img src="assets/icon-256.png" width="140" alt="mathematica-skill"></p>
+
+[![ci](https://github.com/1837620622/mathematica-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/1837620622/mathematica-skill/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/1837620622/mathematica-skill)](https://github.com/1837620622/mathematica-skill/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
+![Node 16+](https://img.shields.io/badge/node-16%2B-339933)
+![MCP](https://img.shields.io/badge/MCP-11%20tools-34495E)
+
+[简体中文](README.md) · **English**
+
 **Let an agent actually drive Mathematica — not draw a picture that looks like the answer.**
 
-A local-first automation system for Mathematica / Wolfram Language: one shared engine behind a CLI, an MCP
-server and an Agent Skill. It takes a task description, produces native Wolfram computation, a real
-`.nb`, native PNG/PDF figures and data files, then proves the result by recomputing it in a clean kernel.
+A CLI, an MCP server and an Agent Skill over one fixed pipeline: a task description or course material → a runnable, recomputable `.nb` → native Wolfram PNG/PDF and data files → independent re-computation → whitelisted delivery.
 
-```
-intake → inspect → plan → lint → preflight → native_build → native_evaluate
-      → export → close → reopen → rerun → compare → review → deliver
-```
-
-![mathematica-skill](assets/icon.svg)
-
----
-
-## 1. Why this exists
+## Why this exists
 
 Most "AI for Mathematica" tools stop at code snippets or a look-alike image:
 
@@ -25,105 +25,73 @@ Most "AI for Mathematica" tools stop at code snippets or a look-alike image:
 - the notebook breaks on another machine because paths were absolute;
 - the delivery folder is full of `.py`, `.json`, logs and screenshots.
 
-This project exists to close each of those holes.
+This project closes each of those holes with three rules:
 
-## 2. Design principles
+1. **Mathematics comes only from a licensed Wolfram kernel.** Symbolic derivation, numerical integration, equation solving, optimization, statistics, dynamics and random processes go through `Integrate` / `DSolve` / `NDSolve` / `NMinimize` / `LinearModelFit` / `RandomVariate`; figures go through `Plot` / `ListLinePlot` / `ParametricPlot3D` / `Graphics` / `Graphics3D` / `ArrayPlot`, exported natively with `Rasterize` + `Export`. Python does exactly four things: launch processes, copy files, inspect artifacts, compare numbers. It never performs the mathematics and never redraws the final figure.
+2. **The notebook must be real.** The `.nb` is produced by Mathematica's own parser and exporter and executed by a real front end: `NotebookOpen → NotebookEvaluate[InsertResults → True] → NotebookSave → NotebookClose → reopen`. Code cells keep the original source text, so comments, indentation and blank lines survive; they are not text cells pretending to be code.
+3. **No evidence, no "verified".** `verified` has exactly one path: the kernel really evaluates every check; the front end really opens, evaluates, saves and reopens; a fresh process recomputes and matches item by item; PNG dimensions are exact, the image is not blank and the file is intact; the delivery folder contains only whitelisted files. Miss one and the run is `draft` or `blocked`, and the report says which gate failed.
 
-### 2.1 Real computation, no substitutes
+## Workflow
 
-Every mathematical result comes from a licensed Wolfram kernel: `Integrate`, `DSolve`, `NDSolve`,
-`NMinimize`, `LinearModelFit`, `RandomVariate`, … Figures come from `Plot`, `ListLinePlot`,
-`ParametricPlot3D`, `Graphics3D`, exported through `Rasterize` and `Export`.
-
-Python does exactly four things: launch processes, copy files, inspect artifacts, compare numbers.
-It never performs the mathematics and never redraws the final figure.
-
-### 2.2 The notebook must be real
-
-The `.nb` is produced by Mathematica's own parser and exporter and executed by a real front end:
-
-```
-NotebookOpen → NotebookEvaluate[InsertResults → True] → NotebookSave → NotebookClose → reopen
-```
-
-Code cells keep the original source text, so comments, indentation and blank lines survive; they are not
-text cells pretending to be code.
-
-### 2.3 No evidence, no "verified"
-
-`verified` has exactly one path:
-
-1. the kernel really evaluates every check;
-2. the front end really opens, evaluates, saves and reopens the notebook;
-3. a fresh process recomputes and matches item by item;
-4. PNG dimensions are exact, the image is not blank and the file is intact;
-5. the delivery folder contains only whitelisted files.
-
-Miss one and the run is `draft` or `blocked`, and the report says which gate failed.
-
-### 2.4 Internal work stays apart from delivery
-
-```
-work/<run>/                 ← internal: task copy, logs, two-run comparison, reports
-└── deliver/<name>/         ← client: .nb + optional .wl + PNG/PDF/CSV/XLSX
+```mermaid
+flowchart TB
+    U["Problem / old .nb / CSV / image"] --> T["task.json<br/>Wolfram code · checks · outputs · delivery"]
+    T --> L["lint<br/>lexical checks + risky-call policy, blocked by default"]
+    L --> K["Wolfram kernel<br/>captures $Failed, messages, Abort, timeouts"]
+    K --> N["Mathematica front end<br/>NotebookOpen → NotebookEvaluate → NotebookSave → reopen"]
+    N --> X["Native export<br/>PNG / PDF / CSV / XLSX, read back after export"]
+    X --> V["Independent re-run<br/>fresh process re-evaluates checks, numeric or symbolic, item by item"]
+    V --> C{"All matching?"}
+    C -->|Yes| D["verified: deliver whitelist folder<br/>.nb + optional .wl + figures and data + manifest"]
+    C -->|No| F["draft / blocked<br/>validation.json says which gate failed"]
 ```
 
-Internal directories never reach the client; client folders never contain Python, JSON, logs or screenshots.
+The stages of `run` are fixed: `intake → inspect → plan → lint → preflight → native_build → native_evaluate → export → close → reopen → rerun → compare → review → deliver`. Whichever gate fails, the run stops there.
 
-### 2.5 Cross-platform, honestly
+## Install
 
-macOS on Apple Silicon is the primary acceptance platform. Windows and Linux paths, processes and encoding
-are adapted, but a platform only counts as verified when a real run has happened there. See
-[COMPATIBILITY.md](COMPATIBILITY.md).
+**Read this first: as of v0.1.3 the package is not published to npm or PyPI.** `npx mathematica-skill`, `npm i -g mathematica-skill` and `pip install mathematica-skill` all return 404 today. These three routes work and all fetch 0.1.3 from GitHub:
 
-## 3. What you get
+| Route | Command | Use it when |
+| --- | --- | --- |
+| No install | `npx -y github:1837620622/mathematica-skill doctor --frontend` | Trying it out |
+| Global install from the release asset | Download [mathematica-skill-0.1.3.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.3/mathematica-skill-0.1.3.tgz), then `npm i -g ./mathematica-skill-0.1.3.tgz` | Everyday use, `mathematica-skill` on PATH |
+| From source (Python) | `git clone https://github.com/1837620622/mathematica-skill.git && cd mathematica-skill && pip install .` | Python projects or modifying the code |
 
-| Area | Behaviour |
+All three run the same orchestration layer, the same `wolfram/` scripts and the same skill. The npm tarball already ships the Python source and `wolfram/`, so no second `pip install` is needed.
+
+Requirements:
+
+| Need | Notes |
 | --- | --- |
-| Task parsing | Structured `task.json` from prose, old notebooks, CSV or recognised images |
-| Code quality | Lexical bracket/string/comment check plus a policy scan that blocks risky calls by default |
-| Native compute | Real kernel run; captures `$Failed`, messages, aborts, timeouts |
-| Notebook | Real Input cells, real Output, reopenable and recomputable |
-| Notebook editing | `edit` replaces/inserts/appends cells by index, leaving everything else intact; text is verified after writing, so no mojibake |
-| Language following | `language: "auto"` writes English for English material, Chinese for Chinese, including CJK plot fonts, decided from prompts and from `\:xxxx`-escaped text in source notebooks |
-| Figures | 1600×900 / 4K / A4@300dpi presets, aspect preserved with white padding, never stretched |
-| Data | Native `Export` to CSV/XLSX/JSON with a read-back check |
-| Reproduction | Two independent processes, per-check numeric/symbolic comparison with per-task tolerances |
-| Figure QA | Read-only dimensions, blankness, colour and integrity checks |
-| Reporting | `validation.json` + `VALIDATION.md`, including an explicit verification-boundary section |
-| Delivery | Whitelisted folder plus a SHA-256 manifest |
-| Installer | `install / update / rollback / uninstall`, only touching files it created; each operation backs up its overwritten files as one transaction, and `rollback` undoes the latest operation |
-| Quick compute | `compute`: run one block of Wolfram code and return the result, messages and an optional PNG; never enters the delivery flow, always `verified=false` |
-| MCP | Eleven `mathematica_*` tools over stdio, newline-delimited JSON |
-| Skill | Agent Skills frontmatter; installs into Claude, Codex, Cursor, OpenCode, … |
+| Python 3.10+ | Orchestration only; npx / npm routes locate a local Python |
+| Mathematica or Wolfram Engine | Does the actual math and builds `.nb`; without it only drafts are possible and `verified` stays `false` |
+| Node 16+ | Only for the npx / npm routes |
 
-## 4. Install (three channels, usable immediately)
+On macOS the `python3` from Xcode command line tools is 3.9 and too old: `brew install python@3.12`, or install from python.org.
+
+### Hook it into an agent: Skill + MCP
 
 ```bash
-npx mathematica-skill doctor --frontend     # no install
-npm i -g mathematica-skill                  # global install
-pip install mathematica-skill               # Python install
+mathematica-skill install --mcp-client claude          # Claude Code
+mathematica-skill install --mcp-client claude-desktop  # Claude Desktop
+mathematica-skill install --mcp-client codex
+mathematica-skill install --mcp-client opencode
+mathematica-skill install --mcp-client cursor --config ~/.cursor/mcp.json
+mathematica-skill install --target ~/.claude/skills      # skill only, no MCP config
+mathematica-skill install --dry-run                      # show which files would be written
 ```
 
-All three run the same orchestration layer, the same Wolfram scripts and the same skill.
-The npm tarball already ships the Python source and `wolfram/`, so no second `pip install` is needed.
-See [docs/INSTALL.md](docs/INSTALL.md).
+`install` does two things: copies `mathematica-native` into the host skill directory (marked with `.mathematica-skill.json`, so uninstall only removes marked directories), and merges one `mathematica-skill` key into the host MCP config without touching other servers; an existing key needs `--force`.
 
-### Claude Desktop (macOS / Windows)
+Claude Desktop: macOS writes `~/Library/Application Support/Claude/claude_desktop_config.json`; Windows writes `%APPDATA%\Claude\claude_desktop_config.json`. Fully quit and reopen Claude Desktop afterwards; the config is read only at launch. The config carries `PYTHONPATH` (source or npm installs) and `PYTHONUTF8`, because GUI hosts do not go through the npm wrapper. A `npx` run lives in the npm cache and the config breaks once that cache is cleared, so prefer a global install.
 
-```bash
-mathematica-skill install --mcp-client claude-desktop
-```
+`update` / `rollback` / `uninstall` only touch files this tool created: before overwriting or deleting anything, the previous content is saved into one snapshot under `~/.mathematica-skill/backups/` (`000001-<time>-<label>`, increasing sequence). `rollback` validates the snapshot first and restores the whole group, then removes the snapshot; run it again to go further back. Backups left by v0.1.2 and earlier still roll back. See [docs/INSTALL.md](docs/INSTALL.md).
 
-- macOS writes `~/Library/Application Support/Claude/claude_desktop_config.json`; Windows writes `%APPDATA%\Claude\claude_desktop_config.json`.
-- Fully quit and reopen Claude Desktop afterwards; the config is read only at launch.
-- Prefer `npm i -g mathematica-skill` or `pip install` before running it. The `npx` package lives in a temporary cache; once the cache is cleared the config breaks.
-- The config carries `PYTHONPATH` (source or npm installs) and `PYTHONUTF8`, because GUI hosts do not go through the npm wrapper.
-
-
-`doctor` answers three questions: is there a kernel, is the licence usable, is there a notebook front end.
+## First run
 
 ```bash
+mathematica-skill doctor --frontend    # kernel, licence, notebook front end
 mathematica-skill example --write task.json
 mathematica-skill plan task.json
 mathematica-skill run  task.json --out work --seed 20261031
@@ -131,20 +99,51 @@ mathematica-skill run  task.json --out work --seed 20261031
 
 Output:
 
-```
+```text
 work/<run>/deliver/<name>/
-├── sine-and-its-integral.nb     # real notebook with evaluated outputs
-└── sine.png                     # native 1600×900 export
+├── sine-and-its-integral.nb     # real notebook with evaluated Output
+└── sine.png                     # native Wolfram export, 1600×900
 ```
 
-On a machine without Mathematica:
+On a machine without Mathematica, draft only, `verified` stays `false`:
 
 ```bash
-mathematica-skill run task.json --allow-draft   # draft only, verified stays false
+mathematica-skill run task.json --allow-draft
 mathematica-skill build task.json --draft --out build/
 ```
 
-## 5. Task format
+## Commands and MCP tools
+
+| Command | Purpose |
+| --- | --- |
+| `doctor` | Kernel / licence / front end / AgentTools probe, `--json` supported |
+| `plan` | Parse a task and print the plan without starting a kernel |
+| `lint` | Lexical and risky-call checks |
+| `run` | Full pipeline; either a verified delivery or an explicit failure state |
+| `build` | Only produce `.nb` and `.wl` (`--draft` needs no Mathematica) |
+| `evaluate` | Run an existing `.nb` in the front end |
+| `compute` | Run one block of Wolfram code and return the result and messages; never a delivery (`verified=false`) |
+| `edit` | Edit an existing `.nb`: replace/insert/append/delete cells, retitle, flip heading language |
+| `export` | Export figures and data from real expressions |
+| `verify` | Evaluate checks in a clean kernel, optionally compare with a previous run |
+| `install` / `update` / `uninstall` / `rollback` | Skill and MCP configuration, `--dry-run` supported |
+| `example` | Print a runnable task JSON |
+| `mcp serve` | Start the MCP stdio server |
+
+Eleven MCP tools:
+
+```text
+mathematica_doctor            mathematica_plan             mathematica_lint
+mathematica_build             mathematica_run              mathematica_compute
+mathematica_evaluate_notebook mathematica_edit_notebook    mathematica_export
+mathematica_verify            mathematica_example
+```
+
+`mathematica_compute` takes `code` or `code_path`, plus optional `working_dir` (the base for relative `Import` paths) and `figure_path` (copies out the PNG when the result is a graphic). It only answers "what did the kernel compute": it runs no checks and no re-run, and `verified` is always `false`. Use `mathematica_run` for a delivery.
+
+Every tool returns structured JSON text; internal errors are JSON too (`isError: true`), never a stack trace to the client. The `mathematica_` prefix avoids collisions with the official Wolfram MCP server.
+
+## task.json: the one contract between agent and kernel
 
 ```json
 {
@@ -177,67 +176,38 @@ mathematica-skill build task.json --draft --out build/
 Rules:
 
 - `code` must be runnable Wolfram Language, never pseudocode.
-- `checks` must carry a comparable `expected` and a tolerance; no checks means nothing is verified. At least one check is required; without one, `run` stops before the kernel with `CHECKS_EMPTY`.
+- `checks` must carry a comparable `expected` and a tolerance; at least one check is required, otherwise `run` stops before the kernel with `CHECKS_EMPTY`.
 - `outputs[].expression` must have been computed by the code above.
 - `sources` are relative paths, copied into an isolated run directory.
 - `delivery.include` selects which outputs reach the client folder.
 
-## 6. Commands
+Full field reference in [docs/CLI.md](docs/CLI.md) and `mathematica_skill/models.py`; runnable examples in [examples/](examples).
 
-| Command | Purpose |
-| --- | --- |
-| `doctor` | Kernel / licence / front end / AgentTools probe, `--json` supported |
-| `plan` | Parse a task and print the plan without starting a kernel |
-| `lint` | Lexical and policy checks |
-| `run` | Full pipeline; either a verified delivery or an explicit failure state |
-| `build` | Only produce `.nb` and `.wl` (`--draft` needs no Mathematica) |
-| `evaluate` | Run an existing `.nb` in the front end |
-| `compute` | Run one block of Wolfram code and return the result and messages; never a delivery (`verified=false`) |
-| `export` | Export figures and data from real expressions |
-| `verify` | Evaluate checks in a clean kernel, optionally compare with a previous run |
-| `install` / `update` / `uninstall` / `rollback` | Skill and MCP configuration, `--dry-run` supported |
-| `example` | Print a runnable task JSON |
-| `edit` | Edit an existing `.nb`: replace/insert/append/delete cells, retitle, flip heading language |
-| `mcp serve` | Start the MCP stdio server |
+## Language following and editing existing notebooks
 
-## 7. MCP tools
+With `language: "auto"`:
 
-```
-mathematica_doctor            mathematica_plan             mathematica_lint
-mathematica_build             mathematica_run              mathematica_compute
-mathematica_evaluate_notebook mathematica_edit_notebook    mathematica_export
-mathematica_verify            mathematica_example
-```
+- The prompt (`prompt` / `notes` / `subject` / title / assumptions) is Chinese when it has ≥ 8 CJK characters at ≥ 15% share, English otherwise.
+- If the prompt is inconclusive, a `.nb` under `sources` decides: `\:xxxx` 7-bit escapes are decoded first, then Chinese fragments are compared against English sentences (≥ 25%), so one Chinese quote in an English assignment does not flip the language.
+- Code strings (containing `[]{};=<>|&_$`) do not count as English prose, so a code-heavy Chinese assignment still stays Chinese.
+- Plot fonts follow: PingFang SC on macOS, Microsoft YaHei on Windows, Noto Sans CJK on Linux; without a front end the platform order is used, never hard-coding a macOS font on Linux.
 
-`mathematica_compute` takes `code` or `code_path`, plus optional `working_dir` (the base for relative `Import` paths) and `figure_path` (copies out the PNG when the result is a graphic). It only answers "what did the kernel compute": it runs no checks and no re-run, and `verified` is always `false`. Use `mathematica_run` for a delivery.
-
-Every tool returns structured JSON text; internal errors are JSON too, with `isError: true`. The
-`mathematica_` prefix avoids collisions with the official Wolfram MCP server.
+Editing an existing notebook:
 
 ```bash
-mathematica-skill install --mcp-client claude
-mathematica-skill install --mcp-client codex
-mathematica-skill install --mcp-client opencode
-mathematica-skill install --mcp-client cursor --config ~/.cursor/mcp.json
+mathematica-skill edit old.nb --edits edits.json --out new.nb
+mathematica-skill edit old.nb --op "replace_cell:4=sol = DSolveValue[...];" --in-place
+mathematica-skill edit old.nb --language zh --out chinese.nb
 ```
 
-The installer merges a single key and never overwrites other servers; if the key exists it asks for
-`--force` instead of silently replacing it.
+The write is done by Mathematica (`Export[..., "NB"]`); the script re-imports and checks every string, then Python verifies UTF-8 and U+FFFD — any lost character fails the edit instead of delivering a garbled file.
 
-## 8. Layout
+- Without `--out` the result is `<name>-edited.nb` next to the source; if it exists, `-2`, `-3` are appended rather than overwriting.
+- Only `--in-place` overwrites the source, after writing `<name>.nb.<timestamp>.bak` (a counter is added on same-second collisions).
+- Scratch work uses the system temp directory and is removed on success; no `_edit/` is left in the user's folder.
+- `--edits` cannot be combined with `--op` / `--title` / `--language`; mixing them is an error, not a silent ignore.
 
-```
-mathematica-skill/
-├── mathematica_skill/        # Python orchestration (I/O, processes, gates only)
-├── wolfram/                  # native side: build/evaluate/export/verify, methods, plot theme
-├── skills/mathematica-native # Agent Skill: SKILL.md + references
-├── examples/                 # runnable tasks, including deliberately failing ones
-├── tests/                    # unit / integration / regression
-├── docs/                     # architecture, CLI, validation, security, macOS
-└── .github/workflows/        # lint and tests
-```
-
-## 9. Verification boundary
+## Verification boundary (read this)
 
 | Environment | What it can prove |
 | --- | --- |
@@ -246,37 +216,44 @@ mathematica-skill/
 | Kernel and front end | Full pipeline, still subject to the independent re-run |
 | Only tested on Linux | Cannot claim macOS or Windows verification |
 
-`compute` is not on the delivery path above: it only answers "what did the kernel compute", and `verified` is always `false`.
-Tests under `tests/native` are the actual evidence for the "kernel and front end" row; if they have not been run, that row is unproven.
+`compute` is not on the delivery path: it only answers "what did the kernel compute", and `verified` is always `false`. Tests under `tests/native` are the actual evidence for the "kernel and front end" row; if they have not been run, that row is unproven. How far each platform has been run is recorded in [COMPATIBILITY.md](COMPATIBILITY.md).
 
-A reviewer only needs two things: `findings` in `_validation/validation.json`, and
-`frontend_used / output_cells / failed_outputs` in the `native` section.
+A reviewer only needs two things: `findings` in `_validation/validation.json`, and `frontend_used / output_cells / failed_outputs` in the `native` section.
 
-## 10. Security
+## Security
 
 - Task code is untrusted: `Run`, `RunProcess`, `URL*`, host-absolute paths and `LibraryLoad` are blocked by default.
-- `--allow-external` downgrades a block to a warning and records it; nothing is silently allowed.
+- `--allow-external` downgrades a block to a warning and records it in the report.
 - Nothing is uploaded: tasks, data and notebooks stay local.
 - Activation data is never bundled, shared or bypassed; an unusable licence is a stop condition.
 
-Details: `skills/mathematica-native/references/security.md`.
+Details: [skills/mathematica-native/references/security.md](skills/mathematica-native/references/security.md) and [docs/SECURITY.md](docs/SECURITY.md).
 
-## 11. Development
+## Layout
+
+```text
+mathematica-skill/
+├── mathematica_skill/        # Python orchestration (I/O, processes, gates only)
+├── wolfram/                  # native side: build/evaluate/export/verify, methods, plot theme
+├── skills/mathematica-native/  # Agent Skill: SKILL.md + references
+├── examples/                 # runnable tasks
+├── tests/                    # unit / integration / native
+├── bin/                      # npx / npm entry (thin wrapper over the same Python)
+├── docs/                     # install, architecture, CLI, validation, security, macOS
+└── .github/workflows/        # static checks and tests
+```
+
+## Development and tests
 
 ```bash
-python3 -m pip install -e .
-python3 -m pytest -q          # unit tests, no Mathematica required
-python3 scripts/check.py      # lexical checks + WL bracket balance + tests
+python3 -m pip install -e ".[dev]"
+python3 -m pytest -q                     # unit tests, no Mathematica required
+python3 scripts/check.py                 # lexical checks + WL bracket balance + tests
 python3 -m pytest tests/native -m native -ra   # real acceptance on a machine with Mathematica (skips without a licence)
 ```
 
-Tests that need a real kernel are marked `@pytest.mark.native`; public CI skips them and never fakes a pass. On a machine with a licence, a plain `pytest` runs them too.
+Tests that need a real kernel are marked `@pytest.mark.native`; public CI skips them and never fakes a pass.
 
-## 12. Licence
+## Licence
 
-MIT, see [LICENSE](LICENSE). Mathematica itself is commercial software; this project does not contain,
-modify or circumvent its licensing.
-
----
-
-**中文**: [README.md](README.md)
+MIT, see [LICENSE](LICENSE). Mathematica itself is commercial software; this project does not contain, modify or circumvent its licensing.

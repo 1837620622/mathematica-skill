@@ -42,7 +42,7 @@ Homebrew Python 在 `/opt/homebrew/bin` —— 两者都不在这个最小 PATH 
 
 ```bash
 export MATHEMATICA_SKILL_PYTHON=/opt/homebrew/bin/python3.12
-npx mathematica-skill doctor
+npx -y github:1837620622/mathematica-skill doctor
 ```
 
 ## 3. 前端与许可证
@@ -87,8 +87,8 @@ npx mathematica-skill doctor
 
 ```bash
 brew install python@3.12
-npx mathematica-skill doctor --frontend --json     # 确认 engine_usable / frontend_available
-npx mathematica-skill run task.json --out ~/math-work --seed 20261031
+npx -y github:1837620622/mathematica-skill doctor --frontend --json     # 确认 engine_usable / frontend_available
+npx -y github:1837620622/mathematica-skill run task.json --out ~/math-work --seed 20261031
 open ~/math-work/<run>/deliver/<name>/             # 用 Mathematica 亲手再打开一次
 ```
 
