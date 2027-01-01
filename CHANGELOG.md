@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.6 - 2027-01-02
+
+### 修复
+- **中文字体回退文档与代码对齐**：`skills/mathematica-native/references/macos.md` 的字体回退列表补上
+  `Hiragino Sans GB` 及 `msCJKFonts` 其余候选（`Microsoft YaHei`、`SimHei`、`Noto Sans CJK SC`、
+  `Source Han Sans SC`、`WenQuanYi Micro Hei`、`Arial Unicode MS`），与 `wolfram/PlotTheme.wl`
+  的 `msCJKFonts` 一致；`docs/MACOS.md` 写明完整中文候选清单与有/无前端时的挑选方式。
+  `README.md`、`README.en.md`、`plotting.md`、`notebook.md` 经核对一致，未改。
+
+### 已验证 / 未验证
+- 已验证：本机 Linux（Python 3.12）`pytest -q -m "not native"` 296 passed、3 deselected，
+  `scripts/check.py` 全过；静态比对文档字体列表与 `msCJKFonts` 无缺项。
+- 未验证：本机无 Wolfram 内核与前端，真机 `$FontFamilies` 过滤、实际字体选择与 Rasterize 4K
+  字形未实跑。
+
 ## 0.1.5 - 2027-01-01
 
 ### 修复

@@ -50,12 +50,12 @@ The stages of `run` are fixed: `intake → inspect → plan → lint → preflig
 
 ## Install
 
-**Read this first: as of v0.1.5 the package is not published to npm or PyPI.** `npx mathematica-skill`, `npm i -g mathematica-skill` and `pip install mathematica-skill` all return 404 today. These three routes work and all fetch 0.1.5 from GitHub:
+**Read this first: as of v0.1.6 the package is not published to npm or PyPI.** `npx mathematica-skill`, `npm i -g mathematica-skill` and `pip install mathematica-skill` all return 404 today. These three routes work and all fetch 0.1.6 from GitHub:
 
 | Route | Command | Use it when |
 | --- | --- | --- |
 | No install | `npx -y github:1837620622/mathematica-skill doctor --frontend` | Trying it out |
-| Global install from the release asset | Download [mathematica-skill-0.1.5.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.5/mathematica-skill-0.1.5.tgz), then `npm i -g ./mathematica-skill-0.1.5.tgz` | Everyday use, `mathematica-skill` on PATH |
+| Global install from the release asset | Download [mathematica-skill-0.1.6.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.6/mathematica-skill-0.1.6.tgz), then `npm i -g ./mathematica-skill-0.1.6.tgz` | Everyday use, `mathematica-skill` on PATH |
 | From source (Python) | `git clone https://github.com/1837620622/mathematica-skill.git && cd mathematica-skill && pip install .` | Python projects or modifying the code |
 
 All three run the same orchestration layer, the same `wolfram/` scripts and the same skill. The npm tarball already ships the Python source and `wolfram/`, so no second `pip install` is needed.
