@@ -58,18 +58,29 @@ def decode_target(name: str) -> str:
     return name
 
 
-def _backup(destination: Path, label: str) -> Path | None:
+def _snapshot_root(label: str) -> Path:
+    """为一次操作分配快照目录：同一批备份共用一个目录，不随前后备份的秒数变化。"""
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    suffix = 0
+    root = BACKUPS / f"{stamp}-{label}"
+    while root.exists():
+        suffix += 1
+        root = BACKUPS / f"{stamp}-{label}-{suffix}"
+    return root
+
+
+def _backup(destination: Path, label: str, snapshot: Path | None = None) -> Path | None:
     if not destination.exists():
         return None
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     encoded = encode_target(destination)
-    root = BACKUPS / f"{stamp}-{label}"
-    # 同一秒内重复备份同一个目标才需要新目录；不同目标应共享同一快照，
-    # 否则 rollback 只回滚最后一个目标。
+    root = snapshot or _snapshot_root(label)
+    # 同一快照里同一个目标只备份一次；确实重复时另开目录，不覆盖已有备份。
+    # 不同目标共用调用方给的 snapshot，跨秒也不会被拆成两个快照，rollback 才能全部还原。
+    base = root
     suffix = 0
     while (root / encoded).exists():
         suffix += 1
-        root = BACKUPS / f"{stamp}-{label}-{suffix}"
+        root = base.with_name(f"{base.name}-{suffix}")
     target = root / encoded
     target.parent.mkdir(parents=True, exist_ok=True)
     if destination.is_dir():
@@ -107,6 +118,7 @@ def install(targets: list[Path] | None = None, *, force: bool = False, dry_run: 
                        "No known agent skill directory was found; pass --target <dir> explicitly.")
     actions: list[dict[str, Any]] = []
     installed: list[dict[str, Any]] = []
+    snapshot = _snapshot_root("skill")
     for target in targets:
         destination = target / SKILL_NAME
         conflict = destination.exists() and not (destination / MARKER).is_file()
@@ -114,7 +126,7 @@ def install(targets: list[Path] | None = None, *, force: bool = False, dry_run: 
             raise MskError("INSTALL_CONFLICT",
                            f"Existing non-managed skill will not be overwritten: {destination}")
         if destination.exists() and not dry_run:
-            backup = _backup(destination, "skill")
+            backup = _backup(destination, "skill", snapshot)
         else:
             backup = None
         action = {"action": "install", "target": str(destination), "backup": str(backup) if backup else ""}

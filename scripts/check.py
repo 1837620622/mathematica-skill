@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import compileall
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -183,7 +184,10 @@ def check_skill_install_targets(failures: list[str]) -> None:
 
 
 def run_tests(failures: list[str]) -> None:
-    result = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, capture_output=True, text=True)
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+    result = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, capture_output=True,
+                            text=True, encoding="utf-8", errors="replace", env=env)
     tail = (result.stdout or "").strip().splitlines()[-3:]
     print("pytest:", " | ".join(tail))
     if result.returncode != 0:

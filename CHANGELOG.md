@@ -1,5 +1,19 @@
 # Changelog
 
+## 未发布
+
+### 修复
+- **`scripts/check.py` 在 Windows 上读 pytest 输出时解码失败**：`run_tests` 以 `text=True` 读取子进程输出但没指定编码，
+  Windows runner 默认按 cp1252 解码，pytest 输出里一旦出现 UTF-8 中文就抛 `UnicodeDecodeError`，
+  真实的失败信息被盖住，只剩一行「pytest 失败」。现在给子进程设置 `PYTHONIOENCODING=utf-8`，
+  并以 `encoding="utf-8", errors="replace"` 读取输出。
+- **一次安装备份多个目标时跨秒会拆成两个快照**：`install` 给每个目标备份时各自按当时的秒数取快照目录名，
+  两个目标恰好跨过整秒边界就分属两个快照，`rollback` 只还原后一个，前一个留在被覆盖后的状态
+  （v0.1.1 首个 CI run 的 Windows `npm package` job 首次运行失败就是这个：
+  `test_two_targets_share_one_snapshot` 偶发 `assert 1 == 2`，其失败文本里的中文又触发了上面的解码异常）。
+  现在一次 `install` 只分配一个快照目录，批次内所有目标共用，不再依赖秒数。
+  新增回归测试 `test_targets_backed_up_across_second_boundary_share_one_snapshot`（用步进时钟稳定复现跨秒）。
+
 ## 0.1.1 - 2027-01-01
 
 ### 安装与文档

@@ -258,6 +258,50 @@ def test_two_targets_share_one_snapshot(tmp_path: Path, monkeypatch: pytest.Monk
     assert (second / "mathematica-native" / "SKILL.md").read_text(encoding="utf-8") == "B-orig"
 
 
+def test_targets_backed_up_across_second_boundary_share_one_snapshot(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """备份多个目标时跨过整秒边界（时钟每读一次前进一秒），仍必须属于同一快照。
+
+    之前快照目录名取每次 _backup 时的秒数，跨秒时两个目标被拆到两个快照，
+    rollback 只还原最后一个，另一个留在坏状态。
+    """
+    import importlib
+    from datetime import datetime as real_datetime
+    from datetime import timedelta
+
+    from mathematica_skill import installer
+
+    class SteppingDatetime(real_datetime):
+        current = real_datetime(2027, 1, 1, 0, 0, 0)
+
+        @classmethod
+        def now(cls, tz=None):
+            cls.current += timedelta(seconds=1)
+            return cls.current.replace(tzinfo=tz) if tz else cls.current
+
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    module = importlib.reload(installer)
+    monkeypatch.setattr(module, "datetime", SteppingDatetime)
+    state = home / ".mathematica-skill"
+    monkeypatch.setattr(module, "BACKUPS", state / "backups")
+    monkeypatch.setattr(module, "MANIFEST", state / "install.json")
+
+    first, second = tmp_path / "a", tmp_path / "b"
+    module.install([first, second])
+    (first / "mathematica-native" / "SKILL.md").write_text("A-orig", encoding="utf-8")
+    (second / "mathematica-native" / "SKILL.md").write_text("B-orig", encoding="utf-8")
+    module.install([first, second], force=True)
+    (first / "mathematica-native" / "SKILL.md").write_text("A-bad", encoding="utf-8")
+    (second / "mathematica-native" / "SKILL.md").write_text("B-bad", encoding="utf-8")
+
+    result = module.rollback()
+    assert len(result["restored"]) == 2
+    assert (first / "mathematica-native" / "SKILL.md").read_text(encoding="utf-8") == "A-orig"
+    assert (second / "mathematica-native" / "SKILL.md").read_text(encoding="utf-8") == "B-orig"
+
+
 def test_rebuild_from_isolated_copy_does_not_copy_onto_itself(tmp_path: Path) -> None:
     """从 build/input/task.json 再构建时，源与目标是同一个文件，不能抛 SameFileError。"""
     from mathematica_skill import workflow as wf
