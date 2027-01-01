@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.4 - 2027-01-01
+
+### 修复
+- **`mathematica_skill/cli.py` 去掉冗余导入**：模块级 `from .workflow import ...` 里的 `plan_task` 未使用
+  （ruff F401），而 `_plan()` 里已有局部 `from .workflow import plan_task`（F811）；从模块级导入列表去掉
+  `plan_task`，保留 `_plan()` 的局部导入，运行时行为不变。
+- **包内 README 安装说明与实际分发一致**：npm 打包带入的根 `README.md` 已改为 GitHub Release / 源码两条
+  安装路径，不再出现 `npx mathematica-skill` / `npm i -g mathematica-skill` 这类当前会 404 的命令；安装示例、
+  Skill 与 `docs/INSTALL.md` 的版本引用同步到 0.1.4。
+
 ## 0.1.3 - 2027-01-01
 
 ### 修复

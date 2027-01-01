@@ -22,7 +22,7 @@ from .discovery import ENGINE_PROBE_TIMEOUT, detect, summarize
 from .errors import MskError
 from .models import example_document
 from .notebook_edit import NotebookEdit, load_edits, run_edit
-from .workflow import RunOptions, build_only, lint_task, plan_task, run_task
+from .workflow import RunOptions, build_only, lint_task, run_task
 
 EXIT_OK = 0
 EXIT_ERROR = 1

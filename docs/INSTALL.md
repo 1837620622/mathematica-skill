@@ -1,11 +1,11 @@
 # 安装与接入 / Installation
 
-**截至 v0.1.3，本包还没有发布到 npm 和 PyPI**：`npx mathematica-skill`、`npm i -g mathematica-skill`、`pip install mathematica-skill` 目前都会 404。下面三种入口都从 GitHub 取同一版本，行为完全一致（同一套 Python 调度层 + 同一批 Wolfram 脚本 + 同一个 Skill）：
+**截至 v0.1.4，本包还没有发布到 npm 和 PyPI**：`npx mathematica-skill`、`npm i -g mathematica-skill`、`pip install mathematica-skill` 目前都会 404。下面三种入口都从 GitHub 取同一版本，行为完全一致（同一套 Python 调度层 + 同一批 Wolfram 脚本 + 同一个 Skill）：
 
 | 方式 | 命令 | 适合 |
 | --- | --- | --- |
 | npx（不装，直接从 GitHub） | `npx -y github:1837620622/mathematica-skill doctor` | 试一下、临时用 |
-| Release 资产全局安装 | 下载 [mathematica-skill-0.1.3.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.3/mathematica-skill-0.1.3.tgz)，再 `npm i -g ./mathematica-skill-0.1.3.tgz` | 长期用，`mathematica-skill` 直接可用 |
+| Release 资产全局安装 | 下载 [mathematica-skill-0.1.4.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.4/mathematica-skill-0.1.4.tgz)，再 `npm i -g ./mathematica-skill-0.1.4.tgz` | 长期用，`mathematica-skill` 直接可用 |
 | 源码安装（pip） | `git clone https://github.com/1837620622/mathematica-skill.git && cd mathematica-skill && pip install .` | Python 项目里用，或改代码 |
 
 发布到 npm / PyPI 之后，`npx mathematica-skill` 与 `pip install mathematica-skill` 即可使用；当前版本按上表操作。
@@ -34,13 +34,13 @@ npx -y github:1837620622/mathematica-skill run task.json --out work
 npx -y github:1837620622/mathematica-skill install --mcp-client claude
 ```
 
-想固定版本写 `github:1837620622/mathematica-skill#v0.1.3`。
+想固定版本写 `github:1837620622/mathematica-skill#v0.1.4`。
 
 ## npm 全局（Release 资产）
 
 ```bash
-curl -LO https://github.com/1837620622/mathematica-skill/releases/download/v0.1.3/mathematica-skill-0.1.3.tgz
-npm i -g ./mathematica-skill-0.1.3.tgz
+curl -LO https://github.com/1837620622/mathematica-skill/releases/download/v0.1.4/mathematica-skill-0.1.4.tgz
+npm i -g ./mathematica-skill-0.1.4.tgz
 mathematica-skill doctor --frontend
 ```
 
