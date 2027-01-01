@@ -3,11 +3,14 @@
 ## 0.1.7 - 2027-01-02
 
 ### 变更
-- **图标重做**：`assets/icon.svg` 与 `icon.png` / `icon-512.png` / `icon-256.png` 换成原创矢量
-  Spikey 图标——按菱形六十面体（60 个黄金菱形面）几何计算顶点与面、背面剔除、多边形差集消隐，
-  再按面朝向与光照做红到暗红的渐变着色；不下载、不嵌入官方商标素材。`scripts/make_icon.py`
-  同步为同一套可复现生成器（numpy + shapely 生成 SVG，resvg-py 栅格化 PNG）。
-  README 顶部图标改用 512 px PNG（140 px 显示下 ≥2 倍像素）。
+- **图标重做**：`assets/icon.svg` 与 `icon.png` / `icon-512.png` / `icon-256.png` 换成对齐
+  Mathematica 软件图标外观重做的原创矢量 Spikey——仍用本仓库自己的菱形六十面体（60 个黄金
+  菱形面）几何，按公开产品标志的视角搜索到二重对称轴前倾 −28.25°、自转 157.25°（剪影缩到同一尺寸
+  的 IoU 0.955，宽高比 0.966 对官方 0.968），按实测亮度分位重设红—粉—深酒红渐变与约 9% 紫色
+  冷调点缀；不下载、不嵌入、不描摹官方图片或其像素。提交的是「对齐外观 + 右下角深色圆角方标
+  `»_`」版（角标占宽 16.4%，不遮挡主体尖角），`scripts/make_icon.py --no-badge` 可生成不带
+  角标的 A 版。README 顶部图标改用 512 px PNG（140 px 显示下 ≥2 倍像素），中英文 README 页脚
+  加非官方声明（与 Wolfram Research 无隶属关系；Mathematica 与 Wolfram 是其商标）。
 - **README 展示图**：新增 `assets/notebook-preview.svg`（中英文 README 共用），按
   `wolfram/BuildNotebook.wls` 为 `examples/01-sine.json` 生成的真实单元结构绘制 Mathematica
   笔记本界面示意（`In[1]:=` / `Out[2]=`、右侧单元括号、语法配色、原生 `Plot` 输出）；
@@ -36,9 +39,10 @@
   3 deselected，`python3 scripts/check.py` 全过；临时 Node 20.18.1 下 `npm pack --dry-run --json`
   与实际 `npm pack` 核对成员（61 个文件，`docs/INSTALL.md`、`docs/MACOS.md` 与 README 引用的
   3 个图片均在包内，无 `__pycache__`）；新图标与示意图用 resvg-py 按 140 px、512 px、1024 px、
-  1200 px 栅格化并目视检查。
+  1200 px 栅格化并目视检查；对齐后星形剪影与公开产品标志的归一化 IoU 0.955。
 - 未验证：本机无 Wolfram 内核与前端，界面示意图是按官方笔记本样式与本仓库真实单元结构绘制的
   示意图，不是 Mathematica 实际截图；真实 Mathematica 前端里的字体与渲染细节未在本机核对。
+  图标是按公开产品标志的视角/配色对齐的原创矢量图，不是官方图片或其像素拼接。
 
 ## 0.1.6 - 2027-01-02
 

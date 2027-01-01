@@ -1,23 +1,32 @@
 #!/usr/bin/env python3
-"""生成项目图标：Mathematica 标志风格的红色立体系多面体（Spikey）。
+"""生成项目图标：按 Mathematica 软件图标的视角与配色对齐的原创矢量 Spikey。
 
-几何是不依赖任何官方素材的原创矢量图：用菱形六十面体（rhombic
-hexecontahedron，60 个黄金菱形面）按几何公式算出顶点与面——
+几何不依赖任何官方素材：用菱形六十面体（rhombic hexecontahedron，60 个黄金
+菱形面）按几何公式算出顶点与面——
   - 正十二面体的 20 个顶点向外拉到 (φ+1)/2 倍半径；
   - 12 个面心向内收到 (3−φ)/2 倍半径；
   - 30 个棱中点不动；
-每个菱形由一个面心、相邻两个棱中点和一个顶点组成。随后做正交投影、
-背面剔除、用多边形差集做消隐，再按面朝向与光照给每个可见面填线性渐变。
+每个菱形由一个面心、相邻两个棱中点和一个顶点组成。随后做正交投影、背面剔除、
+用多边形差集消隐，再按面朝向与光照给每个可见面着色。
 
-输出：
+朝向与配色对齐公开的 Mathematica 产品标志（仅本地只读测量，没有下载进仓库，也
+没有嵌入或描摹其任何像素）：
+  - 朝向：沿二重对称轴观察，再 Rx(−28.25°) · Ry(11.0°) 前倾、Rz(157.25°) 自转；
+    剪影与官方图缩到同尺寸后的 IoU ≈ 0.956，宽高比 0.9675（官方 0.9684）。
+  - 配色：使用官方图按亮度分位测得的 16 个平均 sRGB 锚点与亮度分位分布（见
+    ANCHORS / LUM_Q）；各可见面的明暗按光照得分排序后映射到该分布，并保留官方
+    图中的紫色冷暖点缀（9% 左右的小面用 VIO_ANCHORS）。
+  - 小角标：默认在右下角画一枚深色圆角方标，内含白色 `»_` 命令行符号（宽 16.4%，
+    不遮挡主体尖角），用来标明这是本 Skill 的工具图标；--no-badge 可输出不带角标版。
+
+输出（默认带角标）：
   assets/icon.svg        1024×1024 矢量主文件（透明底）
   assets/icon.png        1024×1024
   assets/icon-512.png    512×512（README 顶部 140 px 显示用，≥2 倍像素）
   assets/icon-256.png    256×256
 
-可选依赖（仅图标生成用，运行时不依赖）：numpy、shapely、resvg-py
-（后两者可用 `pip install numpy shapely resvg-py` 安装；PNG 由 resvg-py
-把上面这份 SVG 栅格化得到，保证与 SVG 一致）。
+可选依赖（仅图标生成用，运行时不依赖）：numpy、shapely、resvg-py、Pillow
+（PNG 由 resvg-py 把上面这份 SVG 栅格化得到，保证与 SVG 一致）。
 """
 
 from __future__ import annotations
@@ -33,25 +42,38 @@ from shapely.ops import unary_union
 
 PHI = (1 + 5 ** 0.5) / 2
 SIZE = 1024
-MARGIN = 0.055
+MARGIN = 0.035
+LIGHT = (0.02, 0.56, 0.83)
+SPEC_POW = 6.0
+GRAD_UP = 0.075
+GRAD_DOWN = 0.095
 
-# 光照：左上前方的主光；配色为 Mathematica 标志式的饱和红到暗红。
-LIGHT = np.array([-0.45, 0.62, 0.64])
-AMBIENT = 0.17
-DIFFUSE_GAIN = 0.70
-SPEC_GAIN = 0.28
-SPEC_POW = 10.0
-GRAD_CONTRAST = 0.14
+# 二重对称轴视角：Rx(ax) · Ry(ay) · axis_align(2-fold) · Rz(roll)
+AX_DEG = -28.25
+AY_DEG = 11.0
+ROLL_DEG = 157.25
 
-STOPS = [
-    (0.00, (0x36, 0x02, 0x05)),
-    (0.18, (0x66, 0x05, 0x09)),
-    (0.36, (0x99, 0x0B, 0x0D)),
-    (0.52, (0xC2, 0x15, 0x12)),
-    (0.66, (0xDC, 0x23, 0x19)),
-    (0.80, (0xEE, 0x40, 0x28)),
-    (0.90, (0xF9, 0x68, 0x45)),
-    (1.00, (0xFF, 0xA8, 0x85)),
+# 官方产品标志实测：亮度分位（0..1，相对 255）→ 该亮度段的平均 sRGB。
+ANCHORS = [
+    (0.030, (0x2e, 0x00, 0x09)), (0.057, (0x3e, 0x00, 0x0c)), (0.081, (0x57, 0x01, 0x13)),
+    (0.099, (0x68, 0x01, 0x16)), (0.115, (0x78, 0x02, 0x1a)), (0.130, (0x86, 0x03, 0x1e)),
+    (0.145, (0x94, 0x04, 0x22)), (0.161, (0x9f, 0x06, 0x25)), (0.177, (0xad, 0x07, 0x2a)),
+    (0.193, (0xb8, 0x09, 0x2f)), (0.212, (0xc8, 0x0a, 0x33)), (0.229, (0xd1, 0x0d, 0x3b)),
+    (0.258, (0xc2, 0x1a, 0x4b)), (0.295, (0xcf, 0x22, 0x56)), (0.335, (0xe0, 0x2b, 0x5c)),
+    (0.376, (0xe9, 0x36, 0x66)), (0.464, (0xe8, 0x52, 0x84)), (0.560, (0xf2, 0x5c, 0x8e)),
+    (0.726, (0xf8, 0x9a, 0xc0)),
+]
+# 官方产品标志实测：亮度分位曲线（累计面积比例 → 归一化亮度）。
+LUM_Q = [
+    (0.00, 0.030), (0.05, 0.068), (0.10, 0.083), (0.15, 0.098), (0.20, 0.110), (0.25, 0.122),
+    (0.30, 0.135), (0.35, 0.147), (0.40, 0.159), (0.45, 0.172), (0.50, 0.185), (0.55, 0.199),
+    (0.60, 0.214), (0.65, 0.227), (0.70, 0.247), (0.75, 0.277), (0.80, 0.307), (0.85, 0.339),
+    (0.90, 0.370), (0.95, 0.418), (0.98, 0.460), (1.00, 0.560),
+]
+# 官方产品标志里的紫色点缀（约 9% 像素）。
+VIO_ANCHORS = [
+    (0.030, (0x2a, 0x07, 0x36)), (0.080, (0x45, 0x12, 0x58)), (0.140, (0x63, 0x1f, 0x7e)),
+    (0.220, (0x82, 0x32, 0xa0)), (0.320, (0xa2, 0x52, 0xc0)), (0.420, (0xbb, 0x7a, 0xd6)),
 ]
 
 
@@ -120,6 +142,11 @@ def rot_x(angle: float) -> np.ndarray:
     return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
 
 
+def rot_y(angle: float) -> np.ndarray:
+    c, s = math.cos(angle), math.sin(angle)
+    return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+
+
 def rot_z(angle: float) -> np.ndarray:
     c, s = math.cos(angle), math.sin(angle)
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
@@ -140,30 +167,57 @@ def axis_align(axis: np.ndarray) -> np.ndarray:
     return np.eye(3) + k + k @ k * (1 / (1 + c))
 
 
-def view_rotation(rhombi: np.ndarray, tilt_deg: float = 14.0, roll_deg: float = 18.0) -> np.ndarray:
-    """沿五重对称轴（十二面体面心）观察，再前倾并自转一点，露出立体尖刺。"""
-    inner_verts = []
+def view_rotation(rhombi: np.ndarray) -> np.ndarray:
+    """对齐官方产品标志剪影的观察朝向（二重轴 + 前倾 + 自转）。"""
+    mids = []
     for i in range(len(rhombi)):
-        p = rhombi[i, 0]
-        if not any(np.allclose(p, q, atol=1e-8) for q in inner_verts):
-            inner_verts.append(p)
-    return rot_x(math.radians(tilt_deg)) @ axis_align(inner_verts[0]) @ rot_z(math.radians(roll_deg))
+        p = rhombi[i, 1]
+        if not any(np.allclose(p, q, atol=1e-8) for q in mids):
+            mids.append(p)
+    return (
+        rot_x(math.radians(AX_DEG))
+        @ rot_y(math.radians(AY_DEG))
+        @ axis_align(np.array(mids[0]))
+        @ rot_z(math.radians(ROLL_DEG))
+    )
 
 
-def ramp(t: float) -> tuple[int, int, int]:
-    t = max(0.0, min(1.0, t))
-    for (t0, c0), (t1, c1) in zip(STOPS, STOPS[1:]):
-        if t <= t1:
-            f = (t - t0) / (t1 - t0)
-            return tuple(round(c0[k] + (c1[k] - c0[k]) * f) for k in range(3))
-    return STOPS[-1][1]
+def _interp(table: list[tuple[float, tuple[int, int, int]]], x: float) -> tuple[float, float, float]:
+    if x <= table[0][0]:
+        return tuple(float(v) for v in table[0][1])  # type: ignore[return-value]
+    if x >= table[-1][0]:
+        return tuple(float(v) for v in table[-1][1])  # type: ignore[return-value]
+    for (x0, y0), (x1, y1) in zip(table, table[1:]):
+        if x <= x1:
+            f = (x - x0) / (x1 - x0)
+            return tuple(y0[k] + (y1[k] - y0[k]) * f for k in range(3))  # type: ignore[return-value]
+    return tuple(float(v) for v in table[-1][1])  # type: ignore[return-value]
 
 
-def hexc(color: tuple[int, int, int]) -> str:
-    return "#%02x%02x%02x" % color
+def lum_to_rgb(level: float) -> tuple[float, float, float]:
+    return _interp(ANCHORS, level)
 
 
-def _polys(geom) -> list[list[tuple[float, float]]]:
+def vio_to_rgb(level: float) -> tuple[float, float, float]:
+    return _interp(VIO_ANCHORS, level)
+
+
+def q_to_lum(q: float) -> float:
+    if q <= LUM_Q[0][0]:
+        return LUM_Q[0][1]
+    if q >= LUM_Q[-1][0]:
+        return LUM_Q[-1][1]
+    for (q0, y0), (q1, y1) in zip(LUM_Q, LUM_Q[1:]):
+        if q <= q1:
+            return y0 + (y1 - y0) * (q - q0) / (q1 - q0)
+    return LUM_Q[-1][1]
+
+
+def hexc(color: tuple[float, float, float]) -> str:
+    return "#%02x%02x%02x" % tuple(max(0, min(255, int(round(v)))) for v in color)
+
+
+def _pieces(geom, size: int) -> list:
     if geom.is_empty:
         return []
     if geom.geom_type == "Polygon":
@@ -173,14 +227,14 @@ def _polys(geom) -> list[list[tuple[float, float]]]:
     elif geom.geom_type == "GeometryCollection":
         out = []
         for g in geom.geoms:
-            out += _polys(g)
+            out += _pieces(g, size)
         return out
     else:
         return []
-    return [list(p.exterior.coords)[:-1] for p in parts if p.area > SIZE * SIZE * 2e-7]
+    return [p for p in parts if p.area > size * size * 2e-7]
 
 
-def render_svg(rhombi: np.ndarray, rotation: np.ndarray, size: int = SIZE) -> str:
+def render_svg(rhombi: np.ndarray, rotation: np.ndarray, size: int = SIZE, badge: bool = True) -> str:
     verts = rhombi @ rotation.T
     pts = verts.reshape(-1, 3)
     center = (pts.min(axis=0)[:2] + pts.max(axis=0)[:2]) / 2
@@ -190,7 +244,8 @@ def render_svg(rhombi: np.ndarray, rotation: np.ndarray, size: int = SIZE) -> st
     def screen(p: np.ndarray) -> np.ndarray:
         return np.array([(p[0] - center[0]) * scale + size / 2, size / 2 - (p[1] - center[1]) * scale])
 
-    light = LIGHT / np.linalg.norm(LIGHT)
+    light = np.array(LIGHT, float)
+    light /= np.linalg.norm(light)
     half_vec = light + np.array([0.0, 0.0, 1.0])
     half_vec /= np.linalg.norm(half_vec)
 
@@ -202,7 +257,7 @@ def render_svg(rhombi: np.ndarray, rotation: np.ndarray, size: int = SIZE) -> st
         if normal @ fv[2] < 0:
             normal = -normal
         if normal[2] <= 1e-4:
-            continue  # 背面剔除
+            continue
         plane, *_ = np.linalg.lstsq(
             np.column_stack([fv[:, 0], fv[:, 1], np.ones(4)]), fv[:, 2], rcond=None
         )
@@ -213,13 +268,12 @@ def render_svg(rhombi: np.ndarray, rotation: np.ndarray, size: int = SIZE) -> st
             continue
         diffuse = max(0.0, float(normal @ light))
         specular = max(0.0, float(normal @ half_vec)) ** SPEC_POW
-        # 轻微环境遮蔽：越靠里的面越暗，凹谷更深。
-        radius = float(np.linalg.norm(fv.mean(axis=0)))
-        occlusion = 0.82 + 0.18 * min(1.0, max(0.0, (radius - 1.2) / 0.9))
-        bright = (AMBIENT + DIFFUSE_GAIN * diffuse) * occlusion + SPEC_GAIN * specular
-        faces.append({"poly": poly, "plane": plane, "bright": bright, "screen": np.array([screen(p) for p in fv])})
+        faces.append({
+            "i": i, "poly": poly, "plane": plane, "diffuse": diffuse, "specular": specular,
+            "screen": np.array([screen(p) for p in fv]),
+        })
 
-    # 消隐：被更近的前向面盖住的部分用多边形差集扣掉（面互不相交，深度序一致）。
+    # 消隐：被更近的前向面盖住的部分用多边形差集扣掉。
     for a in faces:
         cutters = []
         for b in faces:
@@ -235,36 +289,54 @@ def render_svg(rhombi: np.ndarray, rotation: np.ndarray, size: int = SIZE) -> st
                 cutters.append(b["poly"])
         a["visible"] = a["poly"].difference(unary_union(cutters)) if cutters else a["poly"]
 
+    visible = [f for f in faces if f["visible"].area > size * size * 1e-6]
+    total_area = sum(f["visible"].area for f in visible)
+    # 按光照得分排序，再按面积分位映射到官方实测的亮度分位分布。
+    visible.sort(key=lambda f: f["diffuse"] ** 1.4 + 0.12 * f["specular"])
+    cumulative = 0.0
+    for f in visible:
+        area = f["visible"].area
+        f["q"] = (cumulative + area / 2) / total_area
+        cumulative += area
+    # 约 9% 的紫色点缀：挑面积最小的几块面中隔一个取一个。
+    small = [f for f in sorted(visible, key=lambda f: f["visible"].area) if f["visible"].area / total_area < 0.03]
+    violet_ids = {f["i"] for k, f in enumerate(small) if k % 2 == 0}
+
     light_screen = np.array([light[0], -light[1]])
     light_screen /= np.linalg.norm(light_screen)
 
     defs: list[str] = []
     body: list[str] = []
-    for index, face in enumerate(faces, 1):
-        pieces = _polys(face["visible"])
-        if not pieces:
-            continue
-        bright = face["bright"]
+    for index, face in enumerate(sorted(visible, key=lambda f: f["i"]), 1):
+        q = min(1.0, max(0.0, face["q"] + 0.10 * face["specular"]))
+        lum_lit = q_to_lum(min(1.0, q + GRAD_UP))
+        lum_shade = q_to_lum(max(0.0, q - GRAD_DOWN))
+        if face["i"] in violet_ids:
+            c_lit = vio_to_rgb(min(0.36, lum_lit * 1.1 + 0.04))
+            c_shade = vio_to_rgb(max(0.02, lum_shade * 0.85))
+        else:
+            c_lit = lum_to_rgb(lum_lit)
+            c_shade = lum_to_rgb(lum_shade)
         proj = face["screen"] @ light_screen
         centroid = face["screen"].mean(axis=0)
-        p0 = centroid + light_screen * (proj.min() - centroid @ light_screen)
-        p1 = centroid + light_screen * (proj.max() - centroid @ light_screen)
-        c_side = ramp(bright * (1 - GRAD_CONTRAST))
-        c_lit = ramp(min(1.0, bright * (1 + GRAD_CONTRAST * 0.75)))
+        p_shade = centroid + light_screen * (proj.min() - centroid @ light_screen)
+        p_lit = centroid + light_screen * (proj.max() - centroid @ light_screen)
         gid = f"g{index}"
         defs.append(
             f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" '
-            f'x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p0[0]:.1f}" y2="{p0[1]:.1f}">'
+            f'x1="{p_lit[0]:.1f}" y1="{p_lit[1]:.1f}" x2="{p_shade[0]:.1f}" y2="{p_shade[1]:.1f}">'
             f'<stop offset="0" stop-color="{hexc(c_lit)}"/>'
-            f'<stop offset="1" stop-color="{hexc(c_side)}"/></linearGradient>'
+            f'<stop offset="1" stop-color="{hexc(c_shade)}"/></linearGradient>'
         )
-        for piece in pieces:
-            d = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in piece) + " Z"
+        for piece in _pieces(face["visible"], size):
+            coords = list(piece.exterior.coords)[:-1]
+            d = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in coords) + " Z"
             body.append(f'  <path d="{d}" fill="url(#{gid})"/>')
 
     silhouette = unary_union([face["poly"] for face in faces])
     sil_path = " ".join(
-        "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in piece) + " Z" for piece in _polys(silhouette)
+        "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in list(p.exterior.coords)[:-1]) + " Z"
+        for p in _pieces(silhouette, size)
     )
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" '
@@ -272,10 +344,40 @@ def render_svg(rhombi: np.ndarray, rotation: np.ndarray, size: int = SIZE) -> st
         "  <defs>",
         *("    " + item for item in defs),
         "  </defs>",
-        f'  <path d="{sil_path}" fill="#3A0507"/>',
+        f'  <path d="{sil_path}" fill="#200006"/>',
         *body,
-        "</svg>",
     ]
+    if badge:
+        # 右下角小角标：深色圆角方标 + 白色 `»_` 命令行符号，宽 16.4%，不压主体尖角。
+        unit = size / 1024.0
+        box_size = 168 * unit
+        bx = size - 26 * unit - box_size
+        by = size - 26 * unit - box_size
+
+        def B(x: float, y: float) -> tuple[float, float]:
+            return bx + x * unit, by + y * unit
+
+        lines.append(
+            f'  <rect x="{bx:.1f}" y="{by:.1f}" width="{box_size:.1f}" height="{box_size:.1f}" '
+            f'rx="{30 * unit:.1f}" fill="#16191f"/>'
+        )
+        lines.append(
+            f'  <rect x="{bx + 1.5 * unit:.1f}" y="{by + 1.5 * unit:.1f}" '
+            f'width="{box_size - 3 * unit:.1f}" height="{box_size - 3 * unit:.1f}" rx="{28.5 * unit:.1f}" '
+            f'fill="none" stroke="#333c49" stroke-width="{2 * unit:.1f}"/>'
+        )
+        for stroke_pts in ([B(34, 48), B(64, 82), B(34, 116)], [B(72, 48), B(102, 82), B(72, 116)]):
+            d = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in stroke_pts)
+            lines.append(
+                f'  <path d="{d}" fill="none" stroke="#ffffff" stroke-width="{11.5 * unit:.2f}" '
+                f'stroke-linecap="round" stroke-linejoin="round"/>'
+            )
+        d = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in (B(113, 116), B(137, 116)))
+        lines.append(
+            f'  <path d="{d}" fill="none" stroke="#ffffff" stroke-width="{11.5 * unit:.2f}" '
+            f'stroke-linecap="round"/>'
+        )
+    lines.append("</svg>")
     return "\n".join(lines) + "\n"
 
 
@@ -288,16 +390,23 @@ def rasterize(svg: str, size: int) -> bytes:
 
 
 def main() -> None:
+    import sys
+
+    badge = "--no-badge" not in sys.argv[1:]
     rhombi = build_rhombi()
-    svg = render_svg(rhombi, view_rotation(rhombi))
+    svg = render_svg(rhombi, view_rotation(rhombi), badge=badge)
     assets = Path(__file__).resolve().parent.parent / "assets"
     assets.mkdir(exist_ok=True)
-    (assets / "icon.svg").write_text(svg, encoding="utf-8")
+    name = "icon.svg" if badge else "icon-nobadge.svg"
+    (assets / name).write_text(svg, encoding="utf-8")
+    if not badge:
+        print(assets / name)
+        return
     from PIL import Image
 
-    for size, name in ((1024, "icon.png"), (512, "icon-512.png"), (256, "icon-256.png")):
+    for size, filename in ((1024, "icon.png"), (512, "icon-512.png"), (256, "icon-256.png")):
         image = Image.open(io.BytesIO(rasterize(svg, size)))
-        image.save(assets / name, optimize=True)
+        image.save(assets / filename, optimize=True)
     print(assets / "icon.svg")
 
 

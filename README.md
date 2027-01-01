@@ -265,3 +265,5 @@ python3 -m pytest tests/native -m native -ra   # 装有 Mathematica 的机器上
 ## 许可
 
 MIT，见 [LICENSE](LICENSE)。Wolfram Mathematica 本身是商业软件，本项目不包含、不修改、不绕过其授权。
+
+本仓库是非官方的第三方工具，与 Wolfram Research 无隶属关系；Mathematica 与 Wolfram 是 Wolfram Research, Inc. 的商标。

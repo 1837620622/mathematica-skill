@@ -264,3 +264,5 @@ Tests that need a real kernel are marked `@pytest.mark.native`; public CI skips 
 ## Licence
 
 MIT, see [LICENSE](LICENSE). Mathematica itself is commercial software; this project does not contain, modify or circumvent its licensing.
+
+This repository is an unofficial third-party tool and is not affiliated with Wolfram Research; Mathematica and Wolfram are trademarks of Wolfram Research, Inc.

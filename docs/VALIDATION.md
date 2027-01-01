@@ -9,7 +9,7 @@
 | Python 单元 + 集成测试 | 通过（298 passed, 3 skipped） | `python3 -m pytest -q`；3 个 native 测试因无 Wolfram 内核 skip |
 | WL 词法/括号检查 | 通过 | `python3 scripts/check.py` |
 | 项目自检（无 Mathematica） | 通过 | `doctor` 正确报告 `engine_usable: false` |
-| README 图标与笔记本界面示意图 | 通过（目视检查） | `assets/icon.svg`、`assets/notebook-preview.svg` 用 resvg-py 栅格化为 PNG 逐张查看（140 px、512 px、1200 px）；示意图是仓库绘制，不是 Mathematica 实际截图 |
+| README 图标与笔记本界面示意图 | 通过（目视检查） | `assets/icon.svg` 按公开产品标志对齐视角与配色（剪影 IoU 0.955，宽高比 0.966 对官方 0.968；官方参考图只在本地对照，未进仓库），与 `assets/notebook-preview.svg` 用 resvg-py 栅格化为 PNG 逐张查看（140 px、512 px、1024 px、1200 px）；示意图是仓库绘制，不是 Mathematica 实际截图 |
 | 安装器 dry-run 与 MCP 配置合并 | 通过 | `install --target ... --dry-run`；`tests/unit/test_installer.py` |
 | 干净环境按配置启动 MCP | 通过 | `tests/integration/test_mcp_launch.py`（cwd 在仓库外，只带配置里的 env） |
 | MCP 协议（initialize/tools/list/tools/call/错误） | 通过 | `tests/unit/test_mcp_server.py`，工具名为精确集合 |
