@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="mathematica-skill">
   <defs>
-    <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="281.0" y1="617.7" x2="278.0" y2="702.5"><stop offset="0" stop-color="#5c1c75"/><stop offset="1" stop-color="#2a0736"/></linearGradient>
-    <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="414.7" y1="664.8" x2="407.3" y2="872.2"><stop offset="0" stop-color="#652080"/><stop offset="1" stop-color="#2a0736"/></linearGradient>
+    <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="281.0" y1="617.7" x2="278.0" y2="702.5"><stop offset="0" stop-color="#540112"/><stop offset="1" stop-color="#2e0009"/></linearGradient>
+    <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="414.7" y1="664.8" x2="407.3" y2="872.2"><stop offset="0" stop-color="#640115"/><stop offset="1" stop-color="#2e0009"/></linearGradient>
     <linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="504.0" y1="667.7" x2="492.6" y2="988.7"><stop offset="0" stop-color="#a80728"/><stop offset="1" stop-color="#85031e"/></linearGradient>
-    <linearGradient id="g4" gradientUnits="userSpaceOnUse" x1="383.0" y1="663.4" x2="376.4" y2="847.3"><stop offset="0" stop-color="#79021a"/><stop offset="1" stop-color="#4c0110"/></linearGradient>
+    <linearGradient id="g4" gradientUnits="userSpaceOnUse" x1="383.0" y1="663.4" x2="376.4" y2="847.3"><stop offset="0" stop-color="#6e268a"/><stop offset="1" stop-color="#3a0e4a"/></linearGradient>
     <linearGradient id="g5" gradientUnits="userSpaceOnUse" x1="460.5" y1="623.6" x2="458.0" y2="693.9"><stop offset="0" stop-color="#590113"/><stop offset="1" stop-color="#2e0009"/></linearGradient>
     <linearGradient id="g6" gradientUnits="userSpaceOnUse" x1="628.6" y1="629.6" x2="625.6" y2="714.4"><stop offset="0" stop-color="#5d0114"/><stop offset="1" stop-color="#2e0009"/></linearGradient>
     <linearGradient id="g7" gradientUnits="userSpaceOnUse" x1="654.9" y1="673.1" x2="647.5" y2="880.3"><stop offset="0" stop-color="#930422"/><stop offset="1" stop-color="#6c0117"/></linearGradient>
@@ -16,15 +16,15 @@
     <linearGradient id="g14" gradientUnits="userSpaceOnUse" x1="573.2" y1="150.2" x2="561.7" y2="471.2"><stop offset="0" stop-color="#b5082e"/><stop offset="1" stop-color="#940422"/></linearGradient>
     <linearGradient id="g15" gradientUnits="userSpaceOnUse" x1="430.9" y1="301.4" x2="424.0" y2="494.1"><stop offset="0" stop-color="#c10a31"/><stop offset="1" stop-color="#9d0624"/></linearGradient>
     <linearGradient id="g16" gradientUnits="userSpaceOnUse" x1="475.8" y1="468.1" x2="469.2" y2="651.7"><stop offset="0" stop-color="#e93b6b"/><stop offset="1" stop-color="#c91e51"/></linearGradient>
-    <linearGradient id="g17" gradientUnits="userSpaceOnUse" x1="806.1" y1="338.4" x2="803.6" y2="408.5"><stop offset="0" stop-color="#a353c0"/><stop offset="1" stop-color="#6e268a"/></linearGradient>
+    <linearGradient id="g17" gradientUnits="userSpaceOnUse" x1="806.1" y1="338.4" x2="803.6" y2="408.5"><stop offset="0" stop-color="#c3194a"/><stop offset="1" stop-color="#bc0930"/></linearGradient>
     <linearGradient id="g18" gradientUnits="userSpaceOnUse" x1="597.8" y1="37.7" x2="586.3" y2="358.4"><stop offset="0" stop-color="#980523"/><stop offset="1" stop-color="#720219"/></linearGradient>
-    <linearGradient id="g19" gradientUnits="userSpaceOnUse" x1="714.0" y1="179.1" x2="707.4" y2="362.8"><stop offset="0" stop-color="#e84c7e"/><stop offset="1" stop-color="#d42558"/></linearGradient>
+    <linearGradient id="g19" gradientUnits="userSpaceOnUse" x1="714.0" y1="179.1" x2="707.4" y2="362.8"><stop offset="0" stop-color="#ac62c9"/><stop offset="1" stop-color="#8f3fad"/></linearGradient>
     <linearGradient id="g20" gradientUnits="userSpaceOnUse" x1="207.7" y1="486.7" x2="200.7" y2="684.9"><stop offset="0" stop-color="#e63363"/><stop offset="1" stop-color="#c21a4b"/></linearGradient>
     <linearGradient id="g21" gradientUnits="userSpaceOnUse" x1="304.0" y1="532.4" x2="292.8" y2="844.3"><stop offset="0" stop-color="#d10d3b"/><stop offset="1" stop-color="#b0082b"/></linearGradient>
-    <linearGradient id="g22" gradientUnits="userSpaceOnUse" x1="381.5" y1="492.6" x2="374.4" y2="691.0"><stop offset="0" stop-color="#71278d"/><stop offset="1" stop-color="#3d0f4f"/></linearGradient>
+    <linearGradient id="g22" gradientUnits="userSpaceOnUse" x1="381.5" y1="492.6" x2="374.4" y2="691.0"><stop offset="0" stop-color="#7f031c"/><stop offset="1" stop-color="#540112"/></linearGradient>
     <linearGradient id="g23" gradientUnits="userSpaceOnUse" x1="336.7" y1="325.8" x2="329.3" y2="533.3"><stop offset="0" stop-color="#690116"/><stop offset="1" stop-color="#2e0009"/></linearGradient>
     <linearGradient id="g24" gradientUnits="userSpaceOnUse" x1="229.3" y1="322.3" x2="221.9" y2="529.5"><stop offset="0" stop-color="#87031e"/><stop offset="1" stop-color="#5e0114"/></linearGradient>
-    <linearGradient id="g25" gradientUnits="userSpaceOnUse" x1="313.9" y1="306.6" x2="306.8" y2="505.0"><stop offset="0" stop-color="#70278c"/><stop offset="1" stop-color="#3c0f4d"/></linearGradient>
+    <linearGradient id="g25" gradientUnits="userSpaceOnUse" x1="313.9" y1="306.6" x2="306.8" y2="505.0"><stop offset="0" stop-color="#7d021c"/><stop offset="1" stop-color="#510111"/></linearGradient>
     <linearGradient id="g26" gradientUnits="userSpaceOnUse" x1="263.1" y1="295.7" x2="260.6" y2="365.7"><stop offset="0" stop-color="#a556c2"/><stop offset="1" stop-color="#6f268b"/></linearGradient>
     <linearGradient id="g27" gradientUnits="userSpaceOnUse" x1="339.0" y1="142.4" x2="331.9" y2="340.4"><stop offset="0" stop-color="#f25c8e"/><stop offset="1" stop-color="#e53162"/></linearGradient>
     <linearGradient id="g28" gradientUnits="userSpaceOnUse" x1="493.9" y1="33.9" x2="482.8" y2="345.8"><stop offset="0" stop-color="#c91444"/><stop offset="1" stop-color="#b7092f"/></linearGradient>

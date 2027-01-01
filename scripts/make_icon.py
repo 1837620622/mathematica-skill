@@ -15,7 +15,8 @@
     剪影与官方图缩到同尺寸后的 IoU ≈ 0.956，宽高比 0.9675（官方 0.9684）。
   - 配色：使用官方图按亮度分位测得的 16 个平均 sRGB 锚点与亮度分位分布（见
     ANCHORS / LUM_Q）；各可见面的明暗按光照得分排序后映射到该分布，并保留官方
-    图中的紫色冷暖点缀（9% 左右的小面用 VIO_ANCHORS）。
+    图中的紫色冷调点缀（约 9% 面积，3 块互不相邻的小面分散在三个不同尖角、
+    用 VIO_ANCHORS）。
   - 小角标：默认在右下角画一枚深色圆角方标，内含白色 `»_` 命令行符号（宽 16.4%，
     不遮挡主体尖角），用来标明这是本 Skill 的工具图标；--no-badge 可输出不带角标版。
 
@@ -234,7 +235,69 @@ def _pieces(geom, size: int) -> list:
     return [p for p in parts if p.area > size * size * 2e-7]
 
 
-def render_svg(rhombi: np.ndarray, rotation: np.ndarray, size: int = SIZE, badge: bool = True) -> str:
+def scattered_violet_face_ids(visible: list[dict], total_area: float, size: int) -> set[int]:
+    """紫色点缀面：约 9% 面积，分散在三个不同尖角、互不相邻的独立小面上。
+
+    规则（确定性）：
+      - 候选：可见面质心离画布中心 >= 27% 画布（外圈尖角上的面），面积占比
+        1.5%–4.5%，最窄宽度 >= 2.8% 画布，排除细条；
+      - 先取最紧凑（主惯性轴长宽比最小）的候选中面积 >= 2.5% 的面作种子；
+      - 之后每次挑与已选面不共享顶点、屏幕距离 > 1.8% 画布、方位角间隔 >= 60°、
+        且总面积不超过 9.4% 的候选；优先拉大最小角间隔，平手取更紧凑者。
+    当前朝向下得到面 6 / 39 / 56：底左、上左、右上三个尖角各一块，合计约 9.1%。
+    """
+    def vkey(p):
+        return tuple(np.round(p, 3))
+
+    def elongation(geom):
+        poly = max(geom.geoms, key=lambda g: g.area) if geom.geom_type == "MultiPolygon" else geom
+        coords = np.array(list(poly.exterior.coords)[:-1])
+        x = coords[:, 0] - coords[:, 0].mean()
+        y = coords[:, 1] - coords[:, 1].mean()
+        values = np.linalg.eigvalsh(np.cov(np.vstack([x, y])))
+        return math.sqrt(values[1] / max(values[0], 1e-9))
+
+    candidates = []
+    for f in visible:
+        area = f["visible"].area
+        frac = area / total_area
+        min_width = 2 * area / max(f["visible"].length, 1e-9)
+        centroid = f["visible"].centroid
+        radius = math.hypot(centroid.x - size / 2, centroid.y - size / 2)
+        angle = (math.degrees(math.atan2(centroid.y - size / 2, centroid.x - size / 2)) + 360) % 360
+        if (radius >= size * 0.27 and size * 0.028 <= min_width
+                and 0.015 <= frac <= 0.045):
+            candidates.append({
+                "i": f["i"], "frac": frac, "angle": angle, "poly": f["visible"],
+                "vset": {vkey(p) for p in f["verts3"]}, "elong": elongation(f["visible"]),
+            })
+    if not candidates:
+        return set()
+    seeds = [item for item in candidates if item["frac"] >= 0.025] or candidates
+    picked = [min(seeds, key=lambda item: (item["elong"], -item["frac"]))]
+    total = picked[0]["frac"]
+    while True:
+        options = []
+        for item in candidates:
+            if item in picked or total + item["frac"] > 0.094:
+                continue
+            if any(item["vset"] & p["vset"] or item["poly"].distance(p["poly"]) <= size * 0.018
+                   for p in picked):
+                continue
+            gaps = [abs((item["angle"] - p["angle"] + 180) % 360 - 180) for p in picked]
+            if min(gaps) < 60:
+                continue
+            options.append((min(gaps), -item["elong"], item))
+        if not options:
+            break
+        best = max(options, key=lambda option: (option[0], option[1]))
+        picked.append(best[2])
+        total += best[2]["frac"]
+    return {item["i"] for item in picked}
+
+
+def render_svg(rhombi: np.ndarray, rotation: np.ndarray, size: int = SIZE, badge: bool = True,
+               violet_ids: set[int] | None = None) -> str:
     verts = rhombi @ rotation.T
     pts = verts.reshape(-1, 3)
     center = (pts.min(axis=0)[:2] + pts.max(axis=0)[:2]) / 2
@@ -270,7 +333,7 @@ def render_svg(rhombi: np.ndarray, rotation: np.ndarray, size: int = SIZE, badge
         specular = max(0.0, float(normal @ half_vec)) ** SPEC_POW
         faces.append({
             "i": i, "poly": poly, "plane": plane, "diffuse": diffuse, "specular": specular,
-            "screen": np.array([screen(p) for p in fv]),
+            "screen": np.array([screen(p) for p in fv]), "verts3": fv,
         })
 
     # 消隐：被更近的前向面盖住的部分用多边形差集扣掉。
@@ -298,9 +361,10 @@ def render_svg(rhombi: np.ndarray, rotation: np.ndarray, size: int = SIZE, badge
         area = f["visible"].area
         f["q"] = (cumulative + area / 2) / total_area
         cumulative += area
-    # 约 9% 的紫色点缀：挑面积最小的几块面中隔一个取一个。
-    small = [f for f in sorted(visible, key=lambda f: f["visible"].area) if f["visible"].area / total_area < 0.03]
-    violet_ids = {f["i"] for k, f in enumerate(small) if k % 2 == 0}
+    # 紫色点缀（约 8–9% 面积）默认取几块互不相邻、位于不同尖角的独立小面；
+    # 见 scattered_violet_face_ids()。
+    if violet_ids is None:
+        violet_ids = scattered_violet_face_ids(visible, total_area, size)
 
     light_screen = np.array([light[0], -light[1]])
     light_screen /= np.linalg.norm(light_screen)
