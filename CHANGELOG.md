@@ -16,26 +16,32 @@
   `expected_dpi`（容差 0.05 dpi，pHYs 以整数像素/米存储，1 ppm = 0.0254 dpi），`validate_artifacts`
   按任务 `outputs[].dpi` 比对，缺 pHYs、不是每米单位或数值不符都报 `PNG_INVALID`（消息带原因）；
   `compute` 的图也按 `--dpi` 回读校验。
-- **MCP 协议版本跟上 SDK**：协议集合加入 `2025-11-25`，默认/回落值从 `2025-06-18` 改为
-  `2025-11-25`（与 mcp SDK 2.4.1 的 `HANDSHAKE_PROTOCOL_VERSIONS`/`LATEST_HANDSHAKE_VERSION` 一致）；
-  `2026-07-28` 属于 SDK 的 modern 时代（每请求 `_meta` 信封、`server/discover` 探测，不走
-  initialize），所以不放进握手集合：SDK 客户端 `mode=auto` 探测 `server/discover` 得到 -32601 后
-  回退 `initialize`，本服务回 `2025-11-25`（本机 SDK 2.4.1 客户端实测）。
-- **`docs/VALIDATION.md` 更新到 v0.1.5**（291 passed / 3 skipped），补上 pHYs 校验与 MCP 版本协商的
+- **MCP 协议版本跟上 SDK**：支持到 `2025-11-25` 握手（协议集合加入 `2025-11-25`，默认/回落值从
+  `2025-06-18` 改为 `2025-11-25`，与 mcp SDK 2.4.1 的 `HANDSHAKE_PROTOCOL_VERSIONS`/`LATEST_HANDSHAKE_VERSION` 一致）；
+  `2026-07-28` 的无握手新模式（`server/discover` + 每请求 `_meta` 信封）**未实现**，也不在 initialize
+  层声称支持它：SDK 客户端 `mode=auto` 探测 `server/discover` 得到 -32601 后回退 `initialize`，本服务回
+  `2025-11-25`（本机 SDK 2.4.1 客户端实测）。
+- **`docs/VALIDATION.md` 更新到 v0.1.5**（296 passed / 3 skipped），补上 pHYs 校验与 MCP 版本协商的
   证据，以及「Wolfram 侧写 dpi 未经真内核验证」的边界说明；`docs/CLI.md` 与中英 README 写明 `dpi` 的
   实际效果和 `compute --dpi`。
+
+### 新增
+- **`outputs[].preset` 尺寸预设**：`"preset": "4k"` 等价于 `"width": 3840, "height": 2160`，其余预设
+  （`hd`/`fullhd`/`4k-portrait`/`a4-300`/`a4-landscape-300`）与 `wolfram/PlotTheme.wl` 的 `msFigurePresets`
+  逐项一致（`models.FIGURE_PRESETS`，有单测逐项对照 WL 表）；显式 `width`/`height` 可覆盖预设；plan 与
+  导出的 task.json 同时给出预设名与换算后的宽高，未知预设报 `INVALID_TASK`。
 
 ### 测试
 - 新增 `tests/unit/test_mcp_protocol.py`（6 条：版本集合、initialize 协商与回落、stdio 探针、SDK 常量
   一致性、SDK 真客户端握手），`tests/unit/test_png_resolution.py`（7 条：pHYs 读回、容差、缺 pHYs、
   非每米单位、任务 dpi 校验），`test_compute.py` 增 dpi 参数与校验 4 条，`test_adapters.py` 增第 6 参数
-  1 条；`tests/conftest.py` 的固定 PNG 带上 200 dpi 的 pHYs。
+  1 条，`test_models.py`/`test_workflow.py` 增 preset 5 条；`tests/conftest.py` 的固定 PNG 带上 200 dpi 的 pHYs。
 
 ### 已验证 / 未验证
-- 已验证：本机 Linux（Python 3.12）`pytest` 291 passed、3 skipped，`scripts/check.py` 全过；
-  mcp SDK 2.4.1 真客户端 `mode=auto`/`mode=legacy` 实测协议版本 2025-11-25。
+- 已验证：本机 Linux（Python 3.12）`pytest` 296 passed、3 skipped，`scripts/check.py` 全过；
+  mcp SDK 2.4.1 真客户端 `mode=auto`/`mode=legacy` 实测协议版本 2025-11-25、11 个工具。
 - 未验证：Wolfram 内核侧实际导出的 PNG 是否带 pHYs（本环境无内核，本机无真机记录）；CI 未装 mcp SDK，
-  SDK 客户端测试在 CI 上 skip。
+  SDK 客户端测试在 CI 上 skip；`preset` 在 Wolfram 侧只是换算后的宽高，WL 不读 `preset` 字段。
 
 ## 0.1.4 - 2027-01-01
 

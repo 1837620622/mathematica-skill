@@ -223,6 +223,7 @@ stdio 服务。客户端配置示例：
 | `tasks[].checks[]` | | `id` `kind` `expression` `expected` `abs_tol` `rel_tol` |
 | `outputs[].filename` | ✔ | 扁平文件名，扩展名必须匹配 `kind` |
 | `outputs[].width/height` | | 100–20000 像素，导出 PNG 的像素尺寸，PNG 会按此校验 |
+| `outputs[].preset` | | 可选尺寸预设：`hd`/`fullhd`（1920×1080）、`4k`（3840×2160）、`4k-portrait`（2160×3840）、`a4-300`（2480×3508）、`a4-landscape-300`（3508×2480），与 `wolfram/PlotTheme.wl` 的 `msFigurePresets` 逐项一致；给出宽高，显式 `width`/`height` 可覆盖 |
 | `outputs[].dpi` | | 72–1200，默认 300；写入导出 PNG 的 pHYs 分辨率元数据（每米像素数），校验时回读并与该值比对（容差 0.05 dpi） |
 | `delivery.include` | | 只交付这些 output id |
 | `metadata.deliver_code` | | 为 `true` 时才交付 `.wl` |

@@ -150,3 +150,14 @@ def test_missing_task_file_is_invalid() -> None:
     with pytest.raises(MskError) as excinfo:
         plan_task("/nonexistent/task.json")
     assert excinfo.value.code == "INVALID_TASK"
+
+
+def test_plan_reports_preset_with_resolved_dimensions(tmp_path: Path, task_payload: dict) -> None:
+    task_payload["outputs"][0] = {"id": "fig", "task": "answer", "kind": "figure", "filename": "answer.png",
+                                  "expression": "Plot[Sin[x], {x, 0, 1}]", "preset": "4k", "dpi": 300}
+    path = tmp_path / "task.json"
+    path.write_text(json.dumps(task_payload), encoding="utf-8")
+    payload = plan_task(path)
+    output = payload["outputs"][0]
+    assert output["preset"] == "4k"
+    assert (output["width"], output["height"], output["dpi"]) == (3840, 2160, 300)

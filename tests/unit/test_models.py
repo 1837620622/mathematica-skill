@@ -117,3 +117,42 @@ def test_delivery_include_must_reference_known_output(task_payload: dict) -> Non
     task_payload["delivery"]["include"] = ["ghost"]
     with pytest.raises(InvalidTask):
         TaskDocument.from_dict(task_payload)
+
+
+def test_output_preset_4k_sets_width_and_height(task_payload: dict) -> None:
+    task_payload["outputs"][0] = {"id": "fig", "task": "answer", "kind": "figure", "filename": "answer.png",
+                                  "expression": "Plot[Sin[x], {x, 0, 1}]", "preset": "4k"}
+    document = TaskDocument.from_dict(task_payload)
+    output = document.outputs[0]
+    assert (output.width, output.height, output.dpi) == (3840, 2160, 300)
+    assert output.preset == "4k"
+    payload = output.to_dict()
+    assert payload["preset"] == "4k"
+    assert (payload["width"], payload["height"]) == (3840, 2160)
+    assert TaskDocument.from_dict(document.to_dict()).outputs[0].to_dict() == payload
+
+
+def test_output_preset_can_be_overridden_by_explicit_size(task_payload: dict) -> None:
+    task_payload["outputs"][0] = {"id": "fig", "task": "answer", "kind": "figure", "filename": "answer.png",
+                                  "expression": "Plot[Sin[x], {x, 0, 1}]", "preset": "a4-300", "width": 1000}
+    output = TaskDocument.from_dict(task_payload).outputs[0]
+    assert (output.width, output.height) == (1000, 3508)
+
+
+def test_unknown_output_preset_is_rejected(task_payload: dict) -> None:
+    task_payload["outputs"][0]["preset"] = "8k"
+    with pytest.raises(InvalidTask) as excinfo:
+        TaskDocument.from_dict(task_payload)
+    assert "preset" in json.dumps(excinfo.value.details)
+
+
+def test_output_presets_match_wolfram_plot_theme() -> None:
+    """Python 的 FIGURE_PRESETS 与 wolfram/PlotTheme.wl 的 msFigurePresets 必须逐项一致。"""
+    import re
+
+    from mathematica_skill.models import FIGURE_PRESETS
+
+    text = (Path(__file__).resolve().parents[2] / "wolfram" / "PlotTheme.wl").read_text(encoding="utf-8")
+    block = text.split("msFigurePresets = <|", 1)[1].split("|>", 1)[0]
+    pairs = {name: (int(w), int(h)) for name, w, h in re.findall(r'"([\w-]+)"\s*->\s*\{(\d+),\s*(\d+)\}', block)}
+    assert pairs and pairs == FIGURE_PRESETS

@@ -50,12 +50,12 @@ The stages of `run` are fixed: `intake → inspect → plan → lint → preflig
 
 ## Install
 
-**Read this first: as of v0.1.4 the package is not published to npm or PyPI.** `npx mathematica-skill`, `npm i -g mathematica-skill` and `pip install mathematica-skill` all return 404 today. These three routes work and all fetch 0.1.4 from GitHub:
+**Read this first: as of v0.1.5 the package is not published to npm or PyPI.** `npx mathematica-skill`, `npm i -g mathematica-skill` and `pip install mathematica-skill` all return 404 today. These three routes work and all fetch 0.1.5 from GitHub:
 
 | Route | Command | Use it when |
 | --- | --- | --- |
 | No install | `npx -y github:1837620622/mathematica-skill doctor --frontend` | Trying it out |
-| Global install from the release asset | Download [mathematica-skill-0.1.4.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.4/mathematica-skill-0.1.4.tgz), then `npm i -g ./mathematica-skill-0.1.4.tgz` | Everyday use, `mathematica-skill` on PATH |
+| Global install from the release asset | Download [mathematica-skill-0.1.5.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.5/mathematica-skill-0.1.5.tgz), then `npm i -g ./mathematica-skill-0.1.5.tgz` | Everyday use, `mathematica-skill` on PATH |
 | From source (Python) | `git clone https://github.com/1837620622/mathematica-skill.git && cd mathematica-skill && pip install .` | Python projects or modifying the code |
 
 All three run the same orchestration layer, the same `wolfram/` scripts and the same skill. The npm tarball already ships the Python source and `wolfram/`, so no second `pip install` is needed.
@@ -179,6 +179,7 @@ Rules:
 - `checks` must carry a comparable `expected` and a tolerance; at least one check is required, otherwise `run` stops before the kernel with `CHECKS_EMPTY`.
 - `outputs[].expression` must have been computed by the code above.
 - `outputs[].dpi` (default 300) only sets the print resolution of the PNG: figures are rasterized at exactly `width`×`height` pixels and the dpi is written to the PNG pHYs chunk, which the pipeline reads back and compares with the task value (0.05 dpi tolerance).
+- `outputs[].preset` is shorthand for width/height: `"preset": "4k"` equals `"width": 3840, "height": 2160` (the other presets mirror `msFigurePresets` in `wolfram/PlotTheme.wl`, see [docs/CLI.md](docs/CLI.md)); explicit `width`/`height` take precedence.
 - `sources` are relative paths, copied into an isolated run directory.
 - `delivery.include` selects which outputs reach the client folder.
 

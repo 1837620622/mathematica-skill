@@ -6,15 +6,16 @@
 
 | 项目 | 结果 | 证据 |
 | --- | --- | --- |
-| Python 单元 + 集成测试 | 通过（291 passed, 3 skipped） | `python3 -m pytest -q`；3 个 native 测试因无 Wolfram 内核 skip |
+| Python 单元 + 集成测试 | 通过（296 passed, 3 skipped） | `python3 -m pytest -q`；3 个 native 测试因无 Wolfram 内核 skip |
 | WL 词法/括号检查 | 通过 | `python3 scripts/check.py` |
 | 项目自检（无 Mathematica） | 通过 | `doctor` 正确报告 `engine_usable: false` |
 | 安装器 dry-run 与 MCP 配置合并 | 通过 | `install --target ... --dry-run`；`tests/unit/test_installer.py` |
 | 干净环境按配置启动 MCP | 通过 | `tests/integration/test_mcp_launch.py`（cwd 在仓库外，只带配置里的 env） |
 | MCP 协议（initialize/tools/list/tools/call/错误） | 通过 | `tests/unit/test_mcp_server.py`，工具名为精确集合 |
-| MCP 协议版本协商 | 本机验证：2025-11-25 | `tests/unit/test_mcp_protocol.py`：stdio 探针 + 本机 mcp SDK 2.4.1 真客户端（`mode=auto` 与 `mode=legacy`）实测 `protocol_version = 2025-11-25`、11 个工具；CI 没有装 mcp SDK，SDK 那两条测试在 CI 上 skip，只跑 stdio 探针 |
+| MCP 协议版本协商 | 本机验证：2025-11-25（支持到 2025-11-25 握手；2026-07-28 的无握手新模式未实现） | `tests/unit/test_mcp_protocol.py`：stdio 探针 + 本机 mcp SDK 2.4.1 真客户端（`mode=auto` 与 `mode=legacy`）实测 `protocol_version = 2025-11-25`、11 个工具；CI 没有装 mcp SDK，SDK 那两条测试在 CI 上 skip，只跑 stdio 探针 |
 | PNG pHYs 分辨率校验（Python 侧） | 通过 | `tests/unit/test_png_resolution.py`：带 pHYs 的固定 PNG 读回 dpi（容差 0.05 dpi）、缺 pHYs/不是每米/ dpi 不符均拦下；`validate_artifacts` 按 `outputs[].dpi` 比对 |
 | Wolfram 侧写入 dpi（`ExportGraphics.wls` / `ComputeCode.wls`） | **未验证（需真内核）** | 本环境无 Wolfram 内核；改为 `Rasterize[..., RasterSize -> {w, h}]` + `Export[..., "PNG", ImageResolution -> dpi]`，依据官方文档与 Wolfram 开发者说明（见下），是否真的写出 pHYs 由真机上的 pHYs 校验判定 |
+| PNG 尺寸预设（`outputs[].preset`，Python 侧） | 通过 | `tests/unit/test_models.py` / `test_workflow.py`：`"preset": "4k"` → 3840×2160，预设与 `wolfram/PlotTheme.wl` 的 `msFigurePresets` 逐项对照，未知预设报 `INVALID_TASK`，显式宽高可覆盖；WL 侧不读 `preset`（plan 与 task.json 已给出换算后的宽高） |
 | 零检查任务被门禁拦下（无内核） | 通过 | `run` 在进入内核之前以 `CHECKS_EMPTY` 结束（退出码 3），`_validation/` 有报告 |
 | CLI/MCP 非原生路径（本环境实际执行） | 通过 | `run --allow-draft` 得到 draft（退出码 4，`verified=false`）；`compute` 的无内核、策略拦截、语法错误分别返回 `ENGINE_NOT_FOUND`、`POLICY_BLOCKED`、`INVALID_TASK`；MCP `tools/call` 返回结构化错误 |
 | 真内核计算（`compute`、`run`） | **未验证** | 开发环境无 Mathematica；`tests/native` 全部 skip：`skipped: no Wolfram engine` |
@@ -36,7 +37,7 @@
 > `("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25")`，`LATEST_HANDSHAKE_VERSION` = `"2025-11-25"`；
 > `"2026-07-28"` 属于 `MODERN_PROTOCOL_VERSIONS`（每请求 `_meta` 信封，无 initialize 握手，经 `server/discover` 探测），
 > 所以没有加进 initialize 的版本集合；SDK 客户端 `mode=auto` 对 `server/discover` 收到 -32601 后回退 initialize，
-> 实测拿到 2025-11-25。
+> 实测拿到 2025-11-25。**支持到 2025-11-25 握手；2026-07-28 的无握手新模式未实现。**
 
 ## 复现命令
 

@@ -50,12 +50,12 @@ flowchart TB
 
 ## 安装
 
-**先说明：截至 v0.1.4，这个包还没有发布到 npm 和 PyPI**，`npx mathematica-skill`、`npm i -g mathematica-skill`、`pip install mathematica-skill` 现在都会 404。能用的三条路都从 GitHub 取 0.1.4：
+**先说明：截至 v0.1.5，这个包还没有发布到 npm 和 PyPI**，`npx mathematica-skill`、`npm i -g mathematica-skill`、`pip install mathematica-skill` 现在都会 404。能用的三条路都从 GitHub 取 0.1.5：
 
 | 方式 | 命令 | 适合 |
 | --- | --- | --- |
 | 不安装，直接用 | `npx -y github:1837620622/mathematica-skill doctor --frontend` | 先试一下 |
-| Release 资产全局安装 | 下载 [mathematica-skill-0.1.4.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.4/mathematica-skill-0.1.4.tgz)，再 `npm i -g ./mathematica-skill-0.1.4.tgz` | 长期用，`mathematica-skill` 直接可用 |
+| Release 资产全局安装 | 下载 [mathematica-skill-0.1.5.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.5/mathematica-skill-0.1.5.tgz)，再 `npm i -g ./mathematica-skill-0.1.5.tgz` | 长期用，`mathematica-skill` 直接可用 |
 | 源码（Python） | `git clone https://github.com/1837620622/mathematica-skill.git && cd mathematica-skill && pip install .` | Python 项目里用，或要改代码 |
 
 三条路行为一致：同一套 Python 调度层、同一批 `wolfram/` 脚本、同一个 Skill。npm 包已带 Python 源码与 `wolfram/`，不需要再 `pip install` 一次。
@@ -180,6 +180,7 @@ mathematica_verify             mathematica_example
 - `checks` 必须给可比较的 `expected` 和容差；至少要有一条，否则 `run` 在进入内核之前就以 `CHECKS_EMPTY` 拦下。
 - `outputs[].expression` 必须在前面的代码里算过。
 - `outputs[].dpi`（默认 300）只决定 PNG 的打印分辨率：导出时按 `width`×`height` 精确像素栅格化，再把 dpi 写进 PNG 的 pHYs；流水线回读 pHYs 并与任务值比对（容差 0.05 dpi）。
+- `outputs[].preset` 可省写宽高：如 `"preset": "4k"` 等价于 `"width": 3840, "height": 2160`（其余预设与 `wolfram/PlotTheme.wl` 的 `msFigurePresets` 一致，见 [docs/CLI.md](docs/CLI.md)）；显式 `width`/`height` 优先。
 - `sources` 只能是相对路径，运行时会复制进隔离目录。
 - `delivery.include` 决定哪些 output 进客户目录。
 

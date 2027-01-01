@@ -30,6 +30,15 @@ EXTENSIONS = {
     "xlsx": {".xlsx"},
     "data": {".csv", ".xlsx", ".txt", ".json"},
 }
+# 与 wolfram/PlotTheme.wl 的 msFigurePresets 逐项一致；outputs[].preset 直接给出宽高。
+FIGURE_PRESETS = {
+    "hd": (1920, 1080),
+    "fullhd": (1920, 1080),
+    "4k": (3840, 2160),
+    "4k-portrait": (2160, 3840),
+    "a4-300": (2480, 3508),
+    "a4-landscape-300": (3508, 2480),
+}
 
 
 def _require(condition: bool, message: str, errors: list[str]) -> None:
@@ -153,6 +162,7 @@ class OutputSpec:
     dpi: int = 300
     title: str = ""
     options: dict[str, Any] = field(default_factory=dict)
+    preset: str = ""
 
     @classmethod
     def from_dict(cls, data: Any, index: int, task_ids: set[str], errors: list[str]) -> "OutputSpec":
@@ -176,8 +186,13 @@ class OutputSpec:
                 errors.append(exc.message)
         expression = data.get("expression", "")
         _require(isinstance(expression, str) and bool(expression.strip()), f"{prefix}.expression is required", errors)
-        width = data.get("width", 1600)
-        height = data.get("height", 900)
+        preset = data.get("preset", "")
+        if preset is not None and preset != "" and (not isinstance(preset, str) or preset not in FIGURE_PRESETS):
+            errors.append(f"{prefix}.preset must be one of {sorted(FIGURE_PRESETS)}")
+            preset = ""
+        default_width, default_height = FIGURE_PRESETS.get(preset or "", (1600, 900))
+        width = data.get("width", default_width)
+        height = data.get("height", default_height)
         dpi = data.get("dpi", 300)
         _require(isinstance(width, int) and 100 <= width <= 20000, f"{prefix}.width must be 100..20000", errors)
         _require(isinstance(height, int) and 100 <= height <= 20000, f"{prefix}.height must be 100..20000", errors)
@@ -193,12 +208,15 @@ class OutputSpec:
                    height=int(height) if isinstance(height, int) else 900,
                    dpi=int(dpi) if isinstance(dpi, int) else 300,
                    title=str(data.get("title", "")),
-                   options=dict(data.get("options", {})) if isinstance(data.get("options", {}), dict) else {})
+                   options=dict(data.get("options", {})) if isinstance(data.get("options", {}), dict) else {},
+                   preset=str(preset or ""))
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {"id": self.id, "task": self.task, "kind": self.kind,
                                    "filename": self.filename, "expression": self.expression,
                                    "width": self.width, "height": self.height, "dpi": self.dpi}
+        if self.preset:
+            payload["preset"] = self.preset
         if self.title:
             payload["title"] = self.title
         if self.options:

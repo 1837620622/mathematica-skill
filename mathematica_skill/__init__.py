@@ -5,7 +5,7 @@ mathematics, symbolic work, statistics and figure rendering happen inside a
 licensed Wolfram kernel.
 """
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"
 SCHEMA_VERSION = "1.0"
 PROJECT_NAME = "mathematica-skill"
 SKILL_NAME = "mathematica-native"

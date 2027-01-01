@@ -187,9 +187,11 @@ def _plan_document(document: TaskDocument, run_dir: Path, *, report: ValidationR
         plan["tasks"].append({"id": task.id, "prompt": task.prompt,
                               "checks": [check.id for check in task.checks]})
     for output in document.outputs:
-        plan["outputs"].append({"id": output.id, "task": output.task, "kind": output.kind,
-                                "filename": output.filename, "width": output.width,
-                                "height": output.height, "dpi": output.dpi})
+        item = {"id": output.id, "task": output.task, "kind": output.kind, "filename": output.filename,
+                "width": output.width, "height": output.height, "dpi": output.dpi}
+        if output.preset:
+            item["preset"] = output.preset
+        plan["outputs"].append(item)
     output_names = [item.filename for item in document.outputs]
     if len(output_names) != len(set(output_names)):
         report.add("error", "OUTPUT_NAME_DUPLICATE", "output filenames must be unique")
