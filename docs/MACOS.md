@@ -79,6 +79,8 @@ npx -y github:1837620622/mathematica-skill doctor
 | 中文 | PingFang SC → Hiragino Sans GB → Heiti SC → Songti SC → Arial Unicode MS |
 | 英文 | Helvetica → Arial → DejaVu Sans |
 
+中文完整候选清单即 `msCJKFonts`：PingFang SC、Hiragino Sans GB、Heiti SC、Songti SC、Microsoft YaHei、SimHei、Noto Sans CJK SC、Source Han Sans SC、WenQuanYi Micro Hei、Arial Unicode MS；有前端时按 `$FontFamilies` 里实际安装的字体在其中挑，上表是 macOS 无前端时的顺序。
+
 无前端时 `$FontFamilies` 是 `{}`，此时按 `$OperatingSystem` 选择平台常用顺序，
 不会在 Linux 上写死 PingFang。混排统一 `FontSize`，避免 Rasterize 后基线错位。
 4K 出图前先小图预览一次，确认没有豆腐块。

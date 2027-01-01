@@ -45,7 +45,7 @@ export WOLFRAMSCRIPT="/Applications/Mathematica.app/Contents/MacOS/wolframscript
 ## 5. 字体
 
 - 英文/数字：`Helvetica`（系统自带，渲染稳定）。
-- 中文：`PingFang SC`；没有时退回 `Heiti SC`、`Songti SC`、`Noto Sans CJK SC`。
+- 中文：`PingFang SC`；没有时按 `Hiragino Sans GB`、`Heiti SC`、`Songti SC` 退回（macOS 平台顺序，见 `docs/MACOS.md`）；完整候选即 `wolfram/PlotTheme.wl` 的 `msCJKFonts`，还含 `Microsoft YaHei`、`SimHei`、`Noto Sans CJK SC`、`Source Han Sans SC`、`WenQuanYi Micro Hei`、`Arial Unicode MS`。
 - 混排时统一 `FontSize`，不要局部放大，否则 Rasterize 后基线会错位。
 - 4K 出图前先小图预览一次，确认没有缺字形（豆腐块）。
 
