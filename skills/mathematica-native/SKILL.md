@@ -2,6 +2,7 @@
 name: mathematica-native
 description: Creates, executes, verifies and delivers native Mathematica work — real Wolfram Language computation, real .nb notebooks, native PNG/PDF plots, regression checks and clean client delivery. Use when the user asks for Mathematica homework, a runnable notebook, symbolic/numeric computation, ODE/dynamics analysis, Lyapunov/RQA/fractal/finance plots, or a reproducible Mathematica deliverable.
 compatibility: Requires a licensed Mathematica or Wolfram Engine for verified work; draft mode works without it
+license: MIT
 metadata:
   author: 1837620622
   version: 0.1.0
@@ -21,13 +22,16 @@ mathematica-skill doctor --json
 - `engine_usable=false`：只能生成 draft，状态必须写成 `draft`，不能声称已验证。
 - `frontend_available=false`：可以跑 `.wl` 内核计算，但不能声明 Notebook 已在前端打开、执行、保存和重算。
 
-安装与检查：
+安装与检查（不需要先克隆仓库；已装好 `mathematica-skill` 命令的可跳过前两行）：
 
 ```bash
-python3 -m pip install -e .
+npx mathematica-skill doctor --json           # 不安装，直接用；也可 npx mathematica-skill@0.1.0 ... 锁版本
+npm i -g mathematica-skill                    # 长期使用；也可以 pip install mathematica-skill
 mathematica-skill install --mcp-client opencode --dry-run
 mathematica-skill install --mcp-client opencode
 ```
+
+`--mcp-client` 可换成 `claude`、`claude-desktop`、`codex`、`cursor`。
 
 ## 标准工作流
 

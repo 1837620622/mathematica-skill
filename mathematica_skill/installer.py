@@ -88,8 +88,9 @@ def default_targets() -> list[Path]:
     home = Path.home()
     candidates = [
         home / ".claude" / "skills",
+        home / ".agents" / "skills",            # Codex、Cursor 等 Agent Skills 宿主读取的通用位置
         home / ".config" / "opencode" / "skills",
-        home / ".codex" / "skills",
+        home / ".codex" / "skills",              # Codex 旧位置，旧安装仍可继续更新
         home / ".pi" / "skills",
         home / ".cursor" / "skills",
     ]

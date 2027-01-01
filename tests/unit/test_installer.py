@@ -35,6 +35,14 @@ def test_install_requires_explicit_target_when_no_host(fake_home: Path) -> None:
     assert "target" in str(excinfo.value)
 
 
+def test_default_targets_include_agents_skills_when_host_exists(fake_home: Path) -> None:
+    from mathematica_skill.installer import default_targets
+
+    assert default_targets() == []
+    (fake_home / ".agents").mkdir()
+    assert default_targets() == [fake_home / ".agents" / "skills"]
+
+
 def test_install_writes_marker_and_manifest(fake_home: Path, tmp_path: Path) -> None:
     target = tmp_path / "skills"
     result = install([target])

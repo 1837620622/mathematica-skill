@@ -2,6 +2,10 @@
 
 ## 未发布
 
+### 安装与文档
+- 安装器默认目标补 `~/.agents/skills`（Codex、Cursor 等宿主读取的通用位置，父目录存在时才装），旧 `~/.codex/skills` 保留给已有安装。
+- `skills/mathematica-native/SKILL.md`：补齐 `license: MIT`；安装示例不再用只在克隆根目录成立的 `pip install -e .`，改为 `npx mathematica-skill …` / `npm i -g mathematica-skill`（也可以 `pip install mathematica-skill`），并注明 `--mcp-client` 的可选值。
+
 ### 修复
 - **Claude 桌面版 MCP 配置**：`install --mcp-client claude-desktop` 写入的 `env` 现在包含 `PYTHONUTF8`，
   源码或 npm 安装时还包含 `PYTHONPATH`。此前 npx 安装后 GUI 宿主启动 MCP 会 `ModuleNotFoundError`。
