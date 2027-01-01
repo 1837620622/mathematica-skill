@@ -35,7 +35,10 @@ dev = ["pytest>=8", "ruff>=0.5"]
 "share/mathematica-skill/skills/mathematica-native/references" = [
   "skills/mathematica-native/references/*.md",
 ]
-"share/mathematica-skill/assets" = ["assets/icon.png", "assets/icon.svg"]
+"share/mathematica-skill/assets" = [
+  "assets/icon.png", "assets/icon.svg", "assets/icon-512.png", "assets/icon-256.png",
+  "assets/notebook-preview.svg",
+]
 
 [project.urls]
 Homepage = "https://github.com/1837620622/mathematica-skill"

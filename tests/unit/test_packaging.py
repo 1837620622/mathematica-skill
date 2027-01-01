@@ -45,6 +45,24 @@ def test_files_whitelist_covers_runtime() -> None:
         assert required in listed, f"npm files 未包含 {required}"
 
 
+def test_files_whitelist_covers_docs_and_readme_images() -> None:
+    listed = {item.rstrip("/") for item in _package()["files"]}
+    for required in ("docs/INSTALL.md", "docs/MACOS.md"):
+        assert required in listed, f"npm files 未包含 {required}"
+    for readme in ("README.md", "README.en.md"):
+        text = (ROOT / readme).read_text(encoding="utf-8")
+        for target in re.findall(r'(?:src="|!\[[^\]]*\]\()(assets/[^"\)]+)', text):
+            assert (ROOT / target).is_file(), f"{readme} 引用的 {target} 不存在"
+            assert target in listed, f"npm files 未包含 README 引用的 {target}"
+
+
+def test_wrapper_python_hint_uses_github_route() -> None:
+    source = (ROOT / "bin" / "mathematica-skill.js").read_text(encoding="utf-8")
+    hint = "MATHEMATICA_SKILL_PYTHON=/path/to/python3 npx -y github:1837620622/mathematica-skill doctor"
+    assert hint in source
+    assert "npx mathematica-skill doctor" not in source
+
+
 @pytest.mark.parametrize("relative", ["mathematica_skill/cli.py", "wolfram/BuildNotebook.wls",
                                       "wolfram/EditNotebook.wls", "skills/mathematica-native/SKILL.md",
                                       "skills/mathematica-native/references/workflow.md"])

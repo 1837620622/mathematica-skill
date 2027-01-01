@@ -128,7 +128,7 @@ async function main() {
         "Linux:   sudo apt install python3    /  sudo dnf install python3",
         "",
         "已装好但不在 PATH 里时，用环境变量指定：",
-        "  MATHEMATICA_SKILL_PYTHON=/path/to/python3 npx mathematica-skill doctor",
+        "  MATHEMATICA_SKILL_PYTHON=/path/to/python3 npx -y github:1837620622/mathematica-skill doctor",
       ].join("\n")
     );
   }
