@@ -2,30 +2,43 @@
 
 原则：只写自己拥有或有明确记录的文件；不覆盖用户已有的 Skill/MCP 配置；
 所有写操作先备份，支持 --dry-run。
+
+备份按「事务」组织：一次会改动宿主文件的用户操作（install / configure_mcp / uninstall）
+里被覆盖的内容进入同一份快照；快照目录名带单调递增序号（000001-<时间>-<标签>），
+回滚撤销最近一次事务的全部目标，成功后删除这份快照。v0.1.2 及之前产生的
+<时间>-<标签> 旧快照仍可识别，排序时排在带序号的新快照之前。
 """
 
 from __future__ import annotations
 
+import contextvars
 import hashlib
 import json
 import os
-from pathlib import Path
 import platform
 import re
 import shutil
 import sys
+import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from . import SKILL_NAME, __version__
 from .errors import MskError
-from .jsonio import read_json, write_json
+from .jsonio import atomic_write_text, read_json, write_json
 from .paths import skill_dir
 
 MARKER = ".mathematica-skill.json"
 STATE_HOME = Path.home() / ".mathematica-skill"
 MANIFEST = STATE_HOME / "install.json"
 BACKUPS = STATE_HOME / "backups"
+META_FILE = "meta.json"
+SEQUENCE_FILE = ".sequence.json"
+# 新快照：000001-20270101-150000-skill；旧快照（<=0.1.2）：20270101-150000-skill[-N]。
+_SEQ_DIR_RE = re.compile(r"^(?P<seq>\d{6,})-(?P<stamp>\d{8}-\d{6})-(?P<label>[A-Za-z0-9._-]+)$")
 
 
 def _now() -> str:
@@ -58,39 +71,192 @@ def decode_target(name: str) -> str:
     return name
 
 
-def _snapshot_root(label: str) -> Path:
-    """为一次操作分配快照目录：同一批备份共用一个目录，不随前后备份的秒数变化。"""
+def _manifest_state() -> dict[str, Any]:
+    """事务开始前的 manifest 快照，回滚时随之恢复，不只还原宿主文件。"""
+    if not MANIFEST.is_file():
+        return {"exists": False, "data": None}
+    try:
+        data = read_json(MANIFEST)
+    except (OSError, ValueError):
+        return {"exists": True, "data": None}
+    return {"exists": True, "data": data if isinstance(data, dict) else None}
+
+
+def _highest_snapshot_seq() -> int:
+    """已经用过的最大序号：现有快照目录名和 .claims 里的占位目录都算（后者保证回滚删掉快照后序号也不复用）。"""
+    if not BACKUPS.is_dir():
+        return 0
+    highest = 0
+    for path in BACKUPS.iterdir():
+        if path.name.startswith(".") or not path.is_dir():
+            continue
+        match = _SEQ_DIR_RE.match(path.name)
+        if match:
+            highest = max(highest, int(match.group("seq")))
+    claims = BACKUPS / ".claims"
+    if claims.is_dir():
+        for path in claims.iterdir():
+            if path.is_dir() and path.name.isdigit():
+                highest = max(highest, int(path.name))
+    return highest
+
+
+def _read_sequence() -> int:
+    path = BACKUPS / SEQUENCE_FILE
+    if not path.is_file():
+        return 0
+    try:
+        data = read_json(path)
+    except (OSError, ValueError):
+        return 0
+    value = data.get("next") if isinstance(data, dict) else None
+    return value if isinstance(value, int) and value > 0 else 0
+
+
+def _write_sequence(next_value: int) -> None:
+    """原子写入下一个序号（临时文件 + os.replace）；写失败不阻断安装，序号仍可从目录名恢复。"""
+    with suppress(OSError):
+        write_json(BACKUPS / SEQUENCE_FILE, {"version": 1, "next": int(next_value)})
+
+
+def _allocate_snapshot(label: str) -> tuple[Path, int]:
+    """分配下一个事务序号并占位。
+
+    序号取 journal、快照目录名与 .claims 占位目录的最大值 + 1；先用 os.mkdir 原子占住
+    backups/.claims/<序号>（并发时只有一个能成功，其余顺延），再建 <序号>-<时间>-<标签>。
+    占位目录长期保留（每事务一个空目录），所以即使回滚删了快照、时钟怎么走，序号也不会撞。
+    """
+    BACKUPS.mkdir(parents=True, exist_ok=True)
+    claims = BACKUPS / ".claims"
+    claims.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    suffix = 0
-    root = BACKUPS / f"{stamp}-{label}"
-    while root.exists():
-        suffix += 1
-        root = BACKUPS / f"{stamp}-{label}-{suffix}"
-    return root
+    seq = max(_read_sequence(), _highest_snapshot_seq() + 1, 1)
+    while True:
+        try:
+            os.mkdir(claims / f"{seq:06d}")
+        except FileExistsError:
+            seq += 1
+            continue
+        root = BACKUPS / f"{seq:06d}-{stamp}-{label}"
+        try:
+            os.mkdir(root)
+        except FileExistsError:
+            seq += 1
+            continue
+        _write_sequence(seq + 1)
+        return root, seq
 
 
-def _backup(destination: Path, label: str, snapshot: Path | None = None) -> Path | None:
+def _remove_empty_dir(path: Path) -> None:
+    try:
+        if path.is_dir() and not any(path.iterdir()):
+            path.rmdir()
+    except OSError:
+        pass
+
+
+class _Transaction:
+    """一次会改动宿主文件的操作。
+
+    快照目录在第一次真正备份时才分配（没覆盖任何东西就不产生快照）；
+    最后写入 meta.json 记录事务的全部目标与事务前的 manifest，回滚据此验证和还原。
+    """
+
+    def __init__(self, label: str) -> None:
+        self.label = label
+        self.snapshot: Path | None = None
+        self.seq = 0
+        self.targets: list[dict[str, Any]] = []
+        self.manifest_before = _manifest_state()
+
+    def ensure_snapshot(self) -> Path:
+        if self.snapshot is None:
+            self.snapshot, self.seq = _allocate_snapshot(self.label or "backup")
+        return self.snapshot
+
+    def backed_up(self, encoded: str) -> Path | None:
+        """同一事务里同一目标只保留第一份（事务开始前）的备份。"""
+        if self.snapshot is None:
+            return None
+        if any(item["encoded"] == encoded for item in self.targets):
+            return self.snapshot / encoded
+        return None
+
+    def close(self) -> None:
+        if self.snapshot is None:
+            return
+        if not self.targets:
+            _remove_empty_dir(self.snapshot)
+            return
+        meta = {
+            "version": 1,
+            "seq": self.seq,
+            "label": self.label,
+            "created_at": _now(),
+            "targets": self.targets,
+            "manifest_before": self.manifest_before,
+        }
+        write_json(self.snapshot / META_FILE, meta)
+
+
+_ACTIVE_TX: contextvars.ContextVar[_Transaction | None] = contextvars.ContextVar(
+    "mathematica_skill_installer_tx", default=None)
+
+
+@contextmanager
+def transaction(label: str = "") -> Iterator[_Transaction]:
+    """把一次用户命令里的全部写入归入同一个事务；嵌套调用复用外层事务。"""
+    current = _ACTIVE_TX.get()
+    if current is not None:
+        if not current.label and label:
+            current.label = label
+        yield current
+        return
+    tx = _Transaction(label)
+    token = _ACTIVE_TX.set(tx)
+    try:
+        yield tx
+    except BaseException:
+        with suppress(OSError):
+            tx.close()
+        _ACTIVE_TX.reset(token)
+        raise
+    else:
+        _ACTIVE_TX.reset(token)
+        tx.close()
+
+
+def _backup(destination: Path, label: str = "") -> Path | None:
     if not destination.exists():
         return None
+    tx = _ACTIVE_TX.get()
+    if tx is None:
+        with transaction(label or "backup"):
+            return _backup(destination, label)
     encoded = encode_target(destination)
-    root = snapshot or _snapshot_root(label)
-    # 同一快照里同一个目标只备份一次；确实重复时另开目录，不覆盖已有备份。
-    # 不同目标共用调用方给的 snapshot，跨秒也不会被拆成两个快照，rollback 才能全部还原。
-    base = root
-    suffix = 0
-    while (root / encoded).exists():
-        suffix += 1
-        root = base.with_name(f"{base.name}-{suffix}")
-    target = root / encoded
-    target.parent.mkdir(parents=True, exist_ok=True)
-    if destination.is_dir():
-        shutil.copytree(destination, target)
-    else:
-        target.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(destination, target / destination.name)
-    sidecar = BACKUPS / ".targets" / f"{encoded}.txt"
-    sidecar.parent.mkdir(parents=True, exist_ok=True)
-    sidecar.write_text(str(destination), encoding="utf-8")
+    existing = tx.backed_up(encoded)
+    if existing is not None:
+        return existing
+    snapshot = tx.ensure_snapshot()
+    partial = snapshot / f".partial-{encoded}-{uuid.uuid4().hex[:8]}"
+    target = snapshot / encoded
+    kind = "dir" if destination.is_dir() else "file"
+    try:
+        # 先写到 .partial- 临时目录，完整拷贝并记录 sidecar 后再改名；
+        # 中途被杀不会留下一个看起来像完整备份的编码目录。
+        if kind == "dir":
+            shutil.copytree(destination, partial)
+        else:
+            partial.mkdir(parents=True)
+            shutil.copy2(destination, partial / destination.name)
+        sidecar = BACKUPS / ".targets" / f"{encoded}.txt"
+        sidecar.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write_text(sidecar, str(destination))
+        os.replace(partial, target)
+    except BaseException:
+        shutil.rmtree(partial, ignore_errors=True)
+        raise
+    tx.targets.append({"encoded": encoded, "path": str(destination), "kind": kind})
     return target
 
 
@@ -118,38 +284,39 @@ def install(targets: list[Path] | None = None, *, force: bool = False, dry_run: 
                        "No known agent skill directory was found; pass --target <dir> explicitly.")
     actions: list[dict[str, Any]] = []
     installed: list[dict[str, Any]] = []
-    snapshot = _snapshot_root("skill")
-    for target in targets:
-        destination = target / SKILL_NAME
-        conflict = destination.exists() and not (destination / MARKER).is_file()
-        if conflict and not force:
-            raise MskError("INSTALL_CONFLICT",
-                           f"Existing non-managed skill will not be overwritten: {destination}")
-        if destination.exists() and not dry_run:
-            backup = _backup(destination, "skill", snapshot)
-        else:
-            backup = None
-        action = {"action": "install", "target": str(destination), "backup": str(backup) if backup else ""}
-        actions.append(action)
-        if dry_run:
-            continue
-        target.mkdir(parents=True, exist_ok=True)
-        if destination.exists():
-            shutil.rmtree(destination)
-        shutil.copytree(source, destination)
-        write_json(destination / MARKER, {
-            "name": SKILL_NAME, "version": __version__, "installed_at": _now(),
-            "source": str(source),
-        })
-        installed.append({"path": str(destination), "version": __version__, "backup": str(backup) if backup else ""})
-    if not dry_run:
-        manifest = _read_manifest()
-        manifest["targets"] = [item for item in manifest.get("targets", [])
-                               if isinstance(item, dict) and item.get("path") not in {x["path"] for x in installed}]
-        manifest["targets"].extend(installed)
-        manifest["version"] = __version__
-        manifest["installed_at"] = _now()
-        write_json(MANIFEST, manifest)
+    with transaction("skill"):
+        for target in targets:
+            destination = target / SKILL_NAME
+            conflict = destination.exists() and not (destination / MARKER).is_file()
+            if conflict and not force:
+                raise MskError("INSTALL_CONFLICT",
+                               f"Existing non-managed skill will not be overwritten: {destination}")
+            if destination.exists() and not dry_run:
+                backup = _backup(destination, "skill")
+            else:
+                backup = None
+            action = {"action": "install", "target": str(destination), "backup": str(backup) if backup else ""}
+            actions.append(action)
+            if dry_run:
+                continue
+            target.mkdir(parents=True, exist_ok=True)
+            if destination.exists():
+                shutil.rmtree(destination)
+            shutil.copytree(source, destination)
+            write_json(destination / MARKER, {
+                "name": SKILL_NAME, "version": __version__, "installed_at": _now(),
+                "source": str(source),
+            })
+            installed.append({"path": str(destination), "version": __version__,
+                              "backup": str(backup) if backup else ""})
+        if not dry_run:
+            manifest = _read_manifest()
+            manifest["targets"] = [item for item in manifest.get("targets", [])
+                                   if isinstance(item, dict) and item.get("path") not in {x["path"] for x in installed}]
+            manifest["targets"].extend(installed)
+            manifest["version"] = __version__
+            manifest["installed_at"] = _now()
+            write_json(MANIFEST, manifest)
     planned = [str(item / SKILL_NAME) for item in targets]
     return {"ok": True, "dry_run": dry_run, "version": __version__, "actions": actions,
             "targets": [item["path"] for item in installed] if not dry_run else planned}
@@ -168,37 +335,94 @@ def uninstall(*, dry_run: bool = False, targets: list[Path] | None = None) -> di
     manifest = _read_manifest()
     removed: list[str] = []
     wanted = {str(Path(item).expanduser().resolve() / SKILL_NAME) for item in targets} if targets else None
-    for entry in manifest.get("targets", []):
-        if not isinstance(entry, dict):
-            continue
-        destination = Path(entry.get("path", ""))
-        if wanted is not None and str(destination) not in wanted:
-            continue
-        if not destination.is_dir() or not (destination / MARKER).is_file():
-            continue
+    with transaction("uninstall"):
+        for entry in manifest.get("targets", []):
+            if not isinstance(entry, dict):
+                continue
+            destination = Path(entry.get("path", ""))
+            if wanted is not None and str(destination) not in wanted:
+                continue
+            if not destination.is_dir() or not (destination / MARKER).is_file():
+                continue
+            if not dry_run:
+                # 删除前先备份，rollback 才能把 uninstall 退回去。
+                _backup(destination, "uninstall")
+                shutil.rmtree(destination)
+            removed.append(str(destination))
         if not dry_run:
-            shutil.rmtree(destination)
-        removed.append(str(destination))
-    if not dry_run:
-        manifest["targets"] = [item for item in manifest.get("targets", [])
-                               if str(Path(item.get("path", ""))) not in set(removed)]
-        write_json(MANIFEST, manifest)
+            manifest["targets"] = [item for item in manifest.get("targets", [])
+                                   if str(Path(item.get("path", ""))) not in set(removed)]
+            write_json(MANIFEST, manifest)
     return {"ok": True, "dry_run": dry_run, "removed": removed}
 
 
-def rollback() -> dict[str, Any]:
-    """恢复最近一次备份。
+def _snapshot_sort_key(path: Path) -> tuple[int, int, str]:
+    """带序号的新快照排在旧快照（<=0.1.2，按目录名的时间戳）之后；同类按序号/目录名排序。"""
+    match = _SEQ_DIR_RE.match(path.name)
+    if match:
+        return (1, int(match.group("seq")), path.name)
+    return (0, 0, path.name)
 
-    备份目录结构是 backups/<stamp>-<label>/<encoded-target>/<files>，
-    encoded-target 记录绝对路径，因此每个备份只会回到它来自的那个目标，
-    不会像早期实现那样把 A 的备份铺到所有同名目录上。
-    """
+
+def _snapshot_dirs() -> list[Path]:
     if not BACKUPS.is_dir():
-        raise MskError("INSTALL_FAILED", "No backup is available.")
-    snapshots = sorted(path for path in BACKUPS.iterdir() if path.is_dir())
-    if not snapshots:
-        raise MskError("INSTALL_FAILED", "No backup is available.")
-    latest = snapshots[-1]
+        return []
+    return [path for path in BACKUPS.iterdir() if path.is_dir() and not path.name.startswith(".")]
+
+
+def _plan_from_meta(snapshot: Path, meta_path: Path) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    try:
+        meta = read_json(meta_path)
+    except (OSError, ValueError) as exc:
+        raise MskError("INSTALL_FAILED", f"Backup snapshot metadata is unreadable: {meta_path}") from exc
+    if not isinstance(meta, dict) or meta.get("version") != 1 or not isinstance(meta.get("targets"), list):
+        raise MskError("INSTALL_FAILED", f"Backup snapshot metadata is malformed: {meta_path}")
+    seq_match = _SEQ_DIR_RE.match(snapshot.name)
+    if seq_match is None or meta.get("seq") != int(seq_match.group("seq")):
+        raise MskError("INSTALL_FAILED", f"Backup snapshot does not match its metadata: {snapshot}")
+    targets = meta["targets"]
+    if not targets:
+        raise MskError("INSTALL_FAILED", "the latest backup contains no restorable target")
+    plan: list[dict[str, Any]] = []
+    expected = {META_FILE}
+    for item in targets:
+        if not isinstance(item, dict):
+            raise MskError("INSTALL_FAILED", f"Backup snapshot metadata is malformed: {meta_path}")
+        encoded, path_text, kind = item.get("encoded"), item.get("path"), item.get("kind")
+        if not (isinstance(encoded, str) and encoded and isinstance(path_text, str) and path_text
+                and kind in {"dir", "file"}):
+            raise MskError("INSTALL_FAILED", f"Backup snapshot metadata is malformed: {meta_path}")
+        destination = Path(path_text)
+        if not destination.name or encode_target(destination) != encoded:
+            raise MskError("INSTALL_FAILED", f"Backup snapshot target does not match its path: {path_text}")
+        encoded_dir = snapshot / encoded
+        if kind == "dir":
+            payload_ok = encoded_dir.is_dir()
+            source = encoded_dir
+        else:
+            source = encoded_dir / destination.name
+            payload_ok = source.is_file()
+        if not payload_ok:
+            raise MskError("INSTALL_FAILED", f"Backup snapshot is incomplete: missing payload for {destination}",
+                           "The snapshot was kept; nothing was restored.")
+        plan.append({"destination": destination, "source": source, "kind": kind})
+        expected.add(encoded)
+    entries = {path.name for path in snapshot.iterdir()}
+    unexpected = sorted(entries - expected)
+    if unexpected:
+        raise MskError("INSTALL_FAILED",
+                       f"Backup snapshot is incomplete or has unexpected entries: {snapshot} -> {unexpected[:3]}",
+                       "The snapshot was kept; nothing was restored.")
+    manifest_restore = None
+    manifest_before = meta.get("manifest_before")
+    if (isinstance(manifest_before, dict) and isinstance(manifest_before.get("exists"), bool)
+            and (not manifest_before["exists"] or isinstance(manifest_before.get("data"), dict))):
+        manifest_restore = manifest_before
+    return plan, manifest_restore
+
+
+def _plan_legacy(snapshot: Path) -> list[dict[str, Any]]:
+    """旧版（<=0.1.2）快照：没有 meta.json，按 sidecar 还原目标路径，且目标必须在 manifest 里。"""
     manifest = _read_manifest()
     known = {
         str(Path(entry.get("path", "")))
@@ -206,26 +430,95 @@ def rollback() -> dict[str, Any]:
         for entry in manifest.get(key, [])
         if isinstance(entry, dict) and entry.get("path")
     }
-    restored: list[str] = []
-    for encoded in latest.iterdir():
-        if not encoded.is_dir():
+    plan: list[dict[str, Any]] = []
+    for encoded in sorted(snapshot.iterdir()):
+        if not encoded.is_dir() or encoded.name.startswith("."):
             continue
         destination = Path(decode_target(encoded.name))
         if str(destination) not in known:
             continue
         nested = encoded / destination.name
-        destination.parent.mkdir(parents=True, exist_ok=True)
         if nested.is_file():
-            # 单个文件（例如 MCP 配置）备份成 <encoded>/<name>
-            shutil.copy2(nested, destination)
+            plan.append({"destination": destination, "source": nested, "kind": "file"})
         else:
-            if destination.exists():
-                shutil.rmtree(destination, ignore_errors=True)
-            shutil.copytree(encoded, destination)
-        restored.append(str(destination))
-    if not restored:
+            plan.append({"destination": destination, "source": encoded, "kind": "dir"})
+    if not plan:
         raise MskError("INSTALL_FAILED", "the latest backup contains no restorable target")
-    return {"ok": True, "restored": restored, "backup": str(latest)}
+    return plan
+
+
+def _plan_restore(snapshot: Path) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    """先验证再还原：验证阶段不碰任何宿主文件。"""
+    meta_path = snapshot / META_FILE
+    if meta_path.is_file():
+        return _plan_from_meta(snapshot, meta_path)
+    if _SEQ_DIR_RE.match(snapshot.name):
+        raise MskError("INSTALL_FAILED",
+                       f"Backup snapshot is incomplete (missing {META_FILE}): {snapshot}",
+                       "It was left by an interrupted operation; restore or remove it manually.")
+    return _plan_legacy(snapshot), None
+
+
+def _restore_one(item: dict[str, Any]) -> None:
+    destination: Path = item["destination"]
+    source: Path = item["source"]
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.parent / f".{destination.name}.mathematica-rollback-{uuid.uuid4().hex[:8]}"
+    try:
+        if item["kind"] == "file":
+            shutil.copy2(source, temporary)
+            os.replace(temporary, destination)
+        else:
+            shutil.copytree(source, temporary)
+            if destination.is_dir() and not destination.is_symlink():
+                shutil.rmtree(destination)
+            elif destination.exists() or destination.is_symlink():
+                destination.unlink()
+            os.replace(temporary, destination)
+    except OSError as exc:
+        if temporary.is_dir():
+            shutil.rmtree(temporary, ignore_errors=True)
+        elif temporary.exists():
+            temporary.unlink(missing_ok=True)
+        raise MskError("INSTALL_FAILED", f"Failed to restore {destination}: {exc}",
+                       "The backup snapshot was kept; fix the problem and run rollback again.") from exc
+
+
+def rollback() -> dict[str, Any]:
+    """撤销最近一次事务。
+
+    快照结构是 backups/<序号>-<时间>-<标签>/<encoded-target>/<files> 加 meta.json。
+    先校验快照完整（meta、payload、没有残留临时项），再还原事务里的全部目标，
+    最后恢复事务前的 manifest 并删除这份快照；再执行一次 rollback 就继续往前退。
+    旧版（<=0.1.2）无 meta.json 的 <时间>-<标签> 快照按原规则识别，排在所有新快照之前。
+    """
+    snapshots = _snapshot_dirs()
+    if not snapshots:
+        raise MskError("INSTALL_FAILED", "No backup is available.")
+    latest = max(snapshots, key=_snapshot_sort_key)
+    plan, manifest_restore = _plan_restore(latest)
+    restored: list[str] = []
+    for item in plan:
+        _restore_one(item)
+        restored.append(str(item["destination"]))
+    manifest_restored = False
+    if manifest_restore is not None:
+        if manifest_restore["exists"]:
+            write_json(MANIFEST, manifest_restore["data"])
+        else:
+            with suppress(FileNotFoundError):
+                MANIFEST.unlink()
+        manifest_restored = True
+    backup_removed = True
+    try:
+        shutil.rmtree(latest)
+    except OSError:
+        backup_removed = False
+    result: dict[str, Any] = {"ok": True, "restored": restored, "backup": str(latest),
+                              "backup_removed": backup_removed}
+    if manifest_restored:
+        result["manifest_restored"] = True
+    return result
 
 
 def _package_root() -> Path:
@@ -321,33 +614,34 @@ def claude_desktop_config() -> Path:
 
 def configure_mcp(client: str, *, config_path: Path | None = None, force: bool = False,
                   dry_run: bool = False) -> dict[str, Any]:
-    home = Path.home()
-    if client == "claude-desktop":
-        path = config_path or claude_desktop_config()
-        result = _merge_json(path, opencode=False, force=force, dry_run=dry_run)
-    elif client == "claude":
-        path = config_path or home / ".claude.json"
-        result = _merge_json(path, opencode=False, force=force, dry_run=dry_run)
-    elif client == "cursor":
-        path = config_path or home / ".cursor" / "mcp.json"
-        result = _merge_json(path, opencode=False, force=force, dry_run=dry_run)
-    elif client == "opencode":
-        path = config_path or home / ".config" / "opencode" / "opencode.json"
-        result = _merge_json(path, opencode=True, force=force, dry_run=dry_run)
-    elif client == "codex":
-        path = config_path or home / ".codex" / "config.toml"
-        result = _merge_toml(path, force=force, dry_run=dry_run)
-    elif client == "generic":
-        path = config_path or home / ".config" / "mathematica-skill" / "mcp.json"
-        result = _merge_json(path, opencode=False, force=force, dry_run=dry_run)
-    else:
-        raise MskError("INSTALL_FAILED", f"Unknown MCP client: {client}")
-    if result.get("changed"):
-        manifest = _read_manifest()
-        entries = [item for item in manifest.get("mcp", []) if isinstance(item, dict)
-                   and item.get("path") != result["path"]]
-        entries.append({"client": client, "path": result["path"], "configured_at": _now()})
-        manifest["mcp"] = entries
-        if not dry_run:
-            write_json(MANIFEST, manifest)
-    return result
+    with transaction("mcp"):
+        home = Path.home()
+        if client == "claude-desktop":
+            path = config_path or claude_desktop_config()
+            result = _merge_json(path, opencode=False, force=force, dry_run=dry_run)
+        elif client == "claude":
+            path = config_path or home / ".claude.json"
+            result = _merge_json(path, opencode=False, force=force, dry_run=dry_run)
+        elif client == "cursor":
+            path = config_path or home / ".cursor" / "mcp.json"
+            result = _merge_json(path, opencode=False, force=force, dry_run=dry_run)
+        elif client == "opencode":
+            path = config_path or home / ".config" / "opencode" / "opencode.json"
+            result = _merge_json(path, opencode=True, force=force, dry_run=dry_run)
+        elif client == "codex":
+            path = config_path or home / ".codex" / "config.toml"
+            result = _merge_toml(path, force=force, dry_run=dry_run)
+        elif client == "generic":
+            path = config_path or home / ".config" / "mathematica-skill" / "mcp.json"
+            result = _merge_json(path, opencode=False, force=force, dry_run=dry_run)
+        else:
+            raise MskError("INSTALL_FAILED", f"Unknown MCP client: {client}")
+        if result.get("changed"):
+            manifest = _read_manifest()
+            entries = [item for item in manifest.get("mcp", []) if isinstance(item, dict)
+                       and item.get("path") != result["path"]]
+            entries.append({"client": client, "path": result["path"], "configured_at": _now()})
+            manifest["mcp"] = entries
+            if not dry_run:
+                write_json(MANIFEST, manifest)
+        return result

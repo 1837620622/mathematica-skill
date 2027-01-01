@@ -34,7 +34,7 @@ npx mathematica-skill run task.json --out work
 npx mathematica-skill install --mcp-client claude
 ```
 
-想固定版本写 `npx mathematica-skill@0.1.2 ...`。
+想固定版本写 `npx mathematica-skill@0.1.3 ...`。
 
 ## npm 全局
 
@@ -104,10 +104,16 @@ Windows 在 `%APPDATA%\Claude\claude_desktop_config.json`。写入后要完全�
 
 ```bash
 mathematica-skill update            # 已安装目标原地更新
-mathematica-skill rollback          # 回到上一次备份
-mathematica-skill uninstall         # 只删本工具装的目录
+mathematica-skill rollback          # 撤销最近一次操作（install / update / uninstall / 配 MCP）
+mathematica-skill uninstall         # 只删本工具装的目录（删前先备份）
 mathematica-skill uninstall --dry-run
 ```
+
+每次会改动宿主文件的操作（`install`、`install --mcp-client`、`update`、`uninstall`）把被覆盖或被删的内容
+存进 `~/.mathematica-skill/backups/` 下的同一份快照（目录名 `000001-<时间>-<标签>`，序号递增），
+所以 `install --mcp-client` 这种一条命令同时写 Skill 和 MCP 配置的操作，`rollback` 一次全部还原。
+回滚前先校验快照完整，还原成功后才删除这份快照；再执行一次 `rollback` 继续往前退。
+v0.1.2 及之前留下的旧备份仍可回滚，排在新的带序号快照之前。
 
 ## macOS 特别注意
 

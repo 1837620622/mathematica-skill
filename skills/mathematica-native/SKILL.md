@@ -5,7 +5,7 @@ compatibility: Requires a licensed Mathematica or Wolfram Engine for verified wo
 license: MIT
 metadata:
   author: 1837620622
-  version: 0.1.2
+  version: 0.1.3
 ---
 
 # Mathematica Native
@@ -25,7 +25,7 @@ mathematica-skill doctor --json
 安装与检查（不需要先克隆仓库；已装好 `mathematica-skill` 命令的可跳过前两行）：
 
 ```bash
-npx mathematica-skill doctor --json           # 不安装，直接用；也可 npx mathematica-skill@0.1.2 ... 锁版本
+npx mathematica-skill doctor --json           # 不安装，直接用；也可 npx mathematica-skill@0.1.3 ... 锁版本
 npm i -g mathematica-skill                    # 长期使用；也可以 pip install mathematica-skill
 mathematica-skill install --mcp-client opencode --dry-run
 mathematica-skill install --mcp-client opencode
@@ -106,6 +106,7 @@ mathematica-skill verify task.json --code computation.wl --out verify.json [--pr
 mathematica-skill install --mcp-client opencode|claude|codex|cursor|generic
 mathematica-skill update
 mathematica-skill uninstall
+mathematica-skill rollback
 mathematica-skill mcp serve
 ```
 

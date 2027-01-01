@@ -91,7 +91,7 @@ macOS Apple Silicon 是主要验收平台；Windows / Linux 的路径、进程�
 | 图面检查 | 尺寸、空白、单色、文件完整性（只读，不重绘） |
 | 报告 | `validation.json` + `VALIDATION.md`，含「验证边界」声明 |
 | 交付 | 白名单目录 + SHA-256 manifest，可核对 |
-| 安装 | npx / npm / pip 三种入口，装完即用；`install / update / rollback / uninstall` 只动自己创建的文件 |
+| 安装 | npx / npm / pip 三种入口，装完即用；`install / update / rollback / uninstall` 只动自己创建的文件；每次覆盖前按事务备份，`rollback` 一次撤销最近一次操作 |
 | 快速计算 | `compute`：执行一段 Wolfram 代码，返回结果、消息和可选 PNG；不进入交付流程，永远 `verified=false` |
 | MCP | 11 个 `mathematica_*` 工具，stdio 传输，单行 JSON 帧 |
 | Skill | 符合 Agent Skills frontmatter，可装到 Claude / Codex / Cursor / OpenCode 等 |
@@ -314,7 +314,7 @@ python3 -m pytest tests/native -m native -ra   # 装有 Mathematica 的机器上
 发布前：
 
 ```bash
-python3 scripts/check.py && git tag v0.1.2
+python3 scripts/check.py && git tag v0.1.3
 ```
 
 ## 12. 许可

@@ -166,7 +166,12 @@ mathematica-skill rollback
 
 - 目标目录必须已存在其父目录，或显式传 `--target`。
 - 已有非本工具管理的同名目录 → `INSTALL_CONFLICT`，要 `--force`。
-- 每次写入前备份到 `~/.mathematica-skill/backups/`。
+- 一次会改动宿主文件的命令（`install`、`install --mcp-client`、`update`、`uninstall`）是一个事务：
+  被覆盖或被删的内容进入 `~/.mathematica-skill/backups/` 下的同一份快照，目录名 `000001-<时间>-<标签>`，
+  序号单调递增；`uninstall` 删除前也会先备份。
+- `rollback` 撤销最近一次事务：先校验快照完整（`meta.json`、备份内容、没有中断残留），再还原该事务的
+  全部目标与事务前的 manifest，成功后删除这份快照；再执行一次继续往前退。v0.1.2 及之前留下的
+  `<时间>-<标签>` 旧快照仍可回滚，排在带序号的新快照之前。
 - `uninstall` 只删带 `.mathematica-skill.json` 标记的目录。
 
 `CLIENT` ∈ `claude`（Claude Code，`~/.claude.json`）`claude-desktop`（`~/Library/Application Support/Claude/claude_desktop_config.json`）`codex` `cursor` `opencode` `generic`。

@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.1.3 - 2027-01-01
+
+### 修复
+- **回滚顺序不再由目录名字典序决定**：之前 `rollback` 按快照目录名字典序取「最新」，同一秒内先 `install`
+  再 `configure_mcp` 时 `…-skill` 排在 `…-mcp` 后面，只还原 skill；configure 晚一秒时又只还原 mcp，
+  另一次覆盖留在原地。现在每个事务分配单调递增的序号，快照目录名为 `000001-<时间>-<标签>`，序号存在
+  `~/.mathematica-skill/backups/.sequence.json`（临时文件 + `os.replace` 原子写入；损坏或缺失时从
+  现有目录名恢复并修回）；分配时先用 `os.mkdir` 原子占住 `backups/.claims/<序号>` 再建快照目录，
+  时钟只影响可读时间，同一秒内或并发分配都不会撞号。
+- **一条用户命令是一个事务**：`install --mcp-client` 里的 Skill 安装与 MCP 配置写入共用一份快照；
+  `rollback` 一次还原该事务备份的全部目标，不再只还原其中一份。快照里的 `meta.json` 记录目标与事务前的
+  manifest，回滚先校验快照完整（meta、payload、无 `.partial` 残留）再动宿主文件，全部成功后才恢复
+  manifest 并删除这份快照；再执行一次 `rollback` 继续往前退。
+- **`uninstall` 删除前先备份**：以前 uninstall 直接删目录，rollback 撤不回来；现在被删目录与 manifest
+  一起进入事务快照，可以回滚恢复。
+- **备份写入防中断**：单个目标先复制到快照内的 `.partial-*` 临时目录，写完 sidecar 后原子改名；
+  中途失败清理临时项，没有完成任何备份就不留空快照。
+- **兼容旧快照**：v0.1.2 及之前产生的 `<时间>-<标签>` 快照仍能识别和回滚，排序时排在带序号的新快照之前。
+
+### 测试
+- 新增 17 条回归测试（`tests/unit/test_installer.py`）：同秒/跨秒事务顺序、CLI 单命令单事务、旧快照兼容
+  排序、序号文件损坏回退、快照不完整拒绝回滚且不触碰宿主文件、备份中途失败清理、uninstall 回滚、
+  CRLF 配置按字节还原、Windows 路径编码、并发序号唯一、`.claims` 占位残留顺延。
+
+### 已验证 / 未验证
+- 已验证：本机 Linux（Python 3.12）`pytest` 268 passed、3 skipped（native 用例无 Wolfram 内核而 skip），
+  `scripts/check.py` 全过；npm 打包后在临时 HOME 实跑「安装 → 配 MCP → 回滚」并逐项核对。
+- 未验证：Windows 实机端到端未跑，Windows 相关行为由 CI `windows-latest` 与 Windows 路径单元测试覆盖。
+
 ## 0.1.2 - 2027-01-01
 
 ### 修复

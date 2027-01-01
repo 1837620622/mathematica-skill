@@ -189,16 +189,18 @@ def _verify(args: argparse.Namespace) -> int:
 
 
 def _install(args: argparse.Namespace) -> int:
-    from .installer import configure_mcp, install
+    from .installer import configure_mcp, install, transaction
 
     targets = [Path(item).expanduser().resolve() for item in args.target] if args.target else None
     if args.config and not args.mcp_client:
         raise MskError("INSTALL_FAILED", "--config requires --mcp-client")
-    skill_result = install(targets, force=args.force, dry_run=args.dry_run)
-    mcp_result = None
-    if args.mcp_client:
-        mcp_result = configure_mcp(args.mcp_client, config_path=Path(args.config).expanduser() if args.config else None,
-                                   force=args.force, dry_run=args.dry_run)
+    with transaction("install"):
+        skill_result = install(targets, force=args.force, dry_run=args.dry_run)
+        mcp_result = None
+        if args.mcp_client:
+            mcp_result = configure_mcp(args.mcp_client,
+                                       config_path=Path(args.config).expanduser() if args.config else None,
+                                       force=args.force, dry_run=args.dry_run)
     payload = {"ok": bool(skill_result.get("ok")) and (mcp_result is None or bool(mcp_result.get("ok"))),
                "skill": skill_result, "mcp": mcp_result}
     _emit(payload, True)
@@ -358,7 +360,7 @@ def build_parser() -> argparse.ArgumentParser:
     uninstall.add_argument("--dry-run", action="store_true")
     uninstall.set_defaults(func=_uninstall)
 
-    rollback = sub.add_parser("rollback", help="恢复最近一次备份")
+    rollback = sub.add_parser("rollback", help="撤销最近一次操作（还原它备份的全部目标）")
     rollback.set_defaults(func=_rollback)
 
     example = sub.add_parser("example", help="输出一个可运行的任务 JSON 示例")

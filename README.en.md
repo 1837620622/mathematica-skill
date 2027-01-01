@@ -92,7 +92,7 @@ are adapted, but a platform only counts as verified when a real run has happened
 | Figure QA | Read-only dimensions, blankness, colour and integrity checks |
 | Reporting | `validation.json` + `VALIDATION.md`, including an explicit verification-boundary section |
 | Delivery | Whitelisted folder plus a SHA-256 manifest |
-| Installer | `install / update / rollback / uninstall`, only touching files it created |
+| Installer | `install / update / rollback / uninstall`, only touching files it created; each operation backs up its overwritten files as one transaction, and `rollback` undoes the latest operation |
 | Quick compute | `compute`: run one block of Wolfram code and return the result, messages and an optional PNG; never enters the delivery flow, always `verified=false` |
 | MCP | Eleven `mathematica_*` tools over stdio, newline-delimited JSON |
 | Skill | Agent Skills frontmatter; installs into Claude, Codex, Cursor, OpenCode, … |
