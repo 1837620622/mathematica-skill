@@ -13,6 +13,7 @@ import json
 import subprocess
 from typing import Any
 
+from . import __version__
 from .errors import MskError
 
 
@@ -48,7 +49,7 @@ class AgentToolsMCPClient:
         self._request("initialize", {
             "protocolVersion": "2025-06-18",
             "capabilities": {},
-            "clientInfo": {"name": "mathematica-skill", "version": "0.1.0"},
+            "clientInfo": {"name": "mathematica-skill", "version": __version__},
         })
         self._notify("notifications/initialized", {})
 

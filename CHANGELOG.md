@@ -1,6 +1,6 @@
 # Changelog
 
-## 未发布
+## 0.1.1 - 2027-01-01
 
 ### 安装与文档
 - 安装器默认目标补 `~/.agents/skills`（Codex、Cursor 等宿主读取的通用位置，父目录存在时才装），旧 `~/.codex/skills` 保留给已有安装。

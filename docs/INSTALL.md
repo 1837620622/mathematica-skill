@@ -34,7 +34,7 @@ npx mathematica-skill run task.json --out work
 npx mathematica-skill install --mcp-client claude
 ```
 
-想固定版本写 `npx mathematica-skill@0.1.0 ...`。
+想固定版本写 `npx mathematica-skill@0.1.1 ...`。
 
 ## npm 全局
 

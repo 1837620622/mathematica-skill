@@ -314,7 +314,7 @@ python3 -m pytest tests/native -m native -ra   # 装有 Mathematica 的机器上
 发布前：
 
 ```bash
-python3 scripts/check.py && git tag v0.1.0
+python3 scripts/check.py && git tag v0.1.1
 ```
 
 ## 12. 许可
