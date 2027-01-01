@@ -55,12 +55,12 @@ flowchart TB
 
 ## 安装
 
-**先说明：截至 v0.1.6，这个包还没有发布到 npm 和 PyPI**，`npx mathematica-skill`、`npm i -g mathematica-skill`、`pip install mathematica-skill` 现在都会 404。能用的三条路都从 GitHub 取 0.1.6：
+**先说明：截至 v0.1.7，这个包还没有发布到 npm 和 PyPI**，`npx mathematica-skill`、`npm i -g mathematica-skill`、`pip install mathematica-skill` 现在都会 404。能用的三条路都从 GitHub 取 0.1.7：
 
 | 方式 | 命令 | 适合 |
 | --- | --- | --- |
 | 不安装，直接用 | `npx -y github:1837620622/mathematica-skill doctor --frontend` | 先试一下 |
-| Release 资产全局安装 | 下载 [mathematica-skill-0.1.6.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.6/mathematica-skill-0.1.6.tgz)，再 `npm i -g ./mathematica-skill-0.1.6.tgz` | 长期用，`mathematica-skill` 直接可用 |
+| Release 资产全局安装 | 下载 [mathematica-skill-0.1.7.tgz](https://github.com/1837620622/mathematica-skill/releases/download/v0.1.7/mathematica-skill-0.1.7.tgz)，再 `npm i -g ./mathematica-skill-0.1.7.tgz` | 长期用，`mathematica-skill` 直接可用 |
 | 源码（Python） | `git clone https://github.com/1837620622/mathematica-skill.git && cd mathematica-skill && pip install .` | Python 项目里用，或要改代码 |
 
 三条路行为一致：同一套 Python 调度层、同一批 `wolfram/` 脚本、同一个 Skill。npm 包已带 Python 源码与 `wolfram/`，不需要再 `pip install` 一次。

@@ -2,13 +2,14 @@
 
 本文件记录**真实执行过**的验证，以及尚未验证的部分。没有记录的环境一律视为未验证。
 
-## 当前状态（v0.1.6）
+## 当前状态（v0.1.7）
 
 | 项目 | 结果 | 证据 |
 | --- | --- | --- |
-| Python 单元 + 集成测试 | 通过（296 passed, 3 skipped） | `python3 -m pytest -q`；3 个 native 测试因无 Wolfram 内核 skip |
+| Python 单元 + 集成测试 | 通过（298 passed, 3 skipped） | `python3 -m pytest -q`；3 个 native 测试因无 Wolfram 内核 skip |
 | WL 词法/括号检查 | 通过 | `python3 scripts/check.py` |
 | 项目自检（无 Mathematica） | 通过 | `doctor` 正确报告 `engine_usable: false` |
+| README 图标与笔记本界面示意图 | 通过（目视检查） | `assets/icon.svg`、`assets/notebook-preview.svg` 用 resvg-py 栅格化为 PNG 逐张查看（140 px、512 px、1200 px）；示意图是仓库绘制，不是 Mathematica 实际截图 |
 | 安装器 dry-run 与 MCP 配置合并 | 通过 | `install --target ... --dry-run`；`tests/unit/test_installer.py` |
 | 干净环境按配置启动 MCP | 通过 | `tests/integration/test_mcp_launch.py`（cwd 在仓库外，只带配置里的 env） |
 | MCP 协议（initialize/tools/list/tools/call/错误） | 通过 | `tests/unit/test_mcp_server.py`，工具名为精确集合 |
@@ -70,3 +71,4 @@ mathematica-skill run examples/01-sine.json --out work --seed 20261031
 - `--no-rerun` 会让 `all_reproduced` 缺失，review 会拦下，不会产出 verified。
 - 混沌系统的 checks 需要按积分长度放宽容差；`1e-9` 对 Lyapunov 指数没有意义。
 - 草稿 Notebook（`build --draft`）只是 token 化的预览，注释与格式不保证，永远不是 verified。
+- README 的笔记本界面示意图（`assets/notebook-preview.svg`）由本仓库按 Mathematica 笔记本样式绘制，不是 Mathematica 实际截图。

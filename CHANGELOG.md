@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.1.7 - 2027-01-02
+
+### 变更
+- **图标重做**：`assets/icon.svg` 与 `icon.png` / `icon-512.png` / `icon-256.png` 换成原创矢量
+  Spikey 图标——按菱形六十面体（60 个黄金菱形面）几何计算顶点与面、背面剔除、多边形差集消隐，
+  再按面朝向与光照做红到暗红的渐变着色；不下载、不嵌入官方商标素材。`scripts/make_icon.py`
+  同步为同一套可复现生成器（numpy + shapely 生成 SVG，resvg-py 栅格化 PNG）。
+  README 顶部图标改用 512 px PNG（140 px 显示下 ≥2 倍像素）。
+- **README 展示图**：新增 `assets/notebook-preview.svg`（中英文 README 共用），按
+  `wolfram/BuildNotebook.wls` 为 `examples/01-sine.json` 生成的真实单元结构绘制 Mathematica
+  笔记本界面示意（`In[1]:=` / `Out[2]=`、右侧单元括号、语法配色、原生 `Plot` 输出）；
+  图注如实写明「界面示意图，由本仓库绘制，非 Mathematica 实际截图」。Mermaid 流程示意图
+  的配色统一到同一视觉。
+- **npm 包范围补全**：`package.json` 的 `files` 加入 `docs/MACOS.md`、`docs/INSTALL.md`
+  与 README 引用的 `assets/icon-512.png`、`assets/icon-256.png`、`assets/notebook-preview.svg`；
+  `pyproject.toml` 的共享 assets 列表同步。
+- **安装提示修正**：`bin/mathematica-skill.js` 找不到 Python 3.10+ 时的提示从
+  `… npx mathematica-skill doctor`（npm 上 404）改为
+  `MATHEMATICA_SKILL_PYTHON=/path/to/python3 npx -y github:1837620622/mathematica-skill doctor`，
+  与 README / `docs/INSTALL.md` 的 GitHub 分发方式一致；`tests/unit/test_packaging.py`
+  加测试锁住提示文本、README 图片与打包清单。
+
+### 清理
+- 仓库内无垃圾文件：已跟踪与工作区均未发现 `*.diff`、`*.patch`、`*.orig`、`*.rej`、`*.bak`、
+  `*.log`、`*.tmp`、`.DS_Store`、`tmp/`、`debug*` 或副本类文件，无需删除。
+- 删除已完全合并进 `main` 的远端分支 `fix/review-followups`（领先提交 0，删除前已做完整
+  `git bundle --all` 备份）。
+- 删除 9 条 `headSha` 已不是任何现存分支或 tag 顶端的过时失败 CI 运行记录（2026-10-31 ×7、
+  2027-01-01 ×2）；现存 `main` 顶端及保留运行的结论均为 success。run 53169200243 第 1 次
+  attempt 被取消的记录无法单独删除，整个 run 以 attempt 2 成功保留。
+
+### 已验证 / 未验证
+- 已验证：本机 Linux（Python 3.12）`python3 -m pytest -q -m "not native"` 298 passed、
+  3 deselected，`python3 scripts/check.py` 全过；临时 Node 20.18.1 下 `npm pack --dry-run --json`
+  与实际 `npm pack` 核对成员（61 个文件，`docs/INSTALL.md`、`docs/MACOS.md` 与 README 引用的
+  3 个图片均在包内，无 `__pycache__`）；新图标与示意图用 resvg-py 按 140 px、512 px、1024 px、
+  1200 px 栅格化并目视检查。
+- 未验证：本机无 Wolfram 内核与前端，界面示意图是按官方笔记本样式与本仓库真实单元结构绘制的
+  示意图，不是 Mathematica 实际截图；真实 Mathematica 前端里的字体与渲染细节未在本机核对。
+
 ## 0.1.6 - 2027-01-02
 
 ### 修复
