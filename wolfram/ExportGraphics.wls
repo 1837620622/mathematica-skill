@@ -53,15 +53,17 @@ outputs = Lookup[task, "outputs", {}];
 
 Do[
   Module[{id, filename, kind, expression, target, value, image, dimensions, exported, bytes,
-          width, height},
+          width, height, dpi},
     id = Lookup[output, "id", "output"];
     filename = Lookup[output, "filename", ""];
     kind = Lookup[output, "kind", "figure"];
     expression = Lookup[output, "expression", ""];
     width = Lookup[output, "width", 1600];
     height = Lookup[output, "height", 900];
+    dpi = Lookup[output, "dpi", 300];
     If[! IntegerQ[width] || width <= 0, width = 1600];
     If[! IntegerQ[height] || height <= 0, height = 900];
+    If[! IntegerQ[dpi] || dpi < 72 || dpi > 1200, dpi = 300];
     If[filename === "" || expression === "",
       AppendTo[errors, <|"output" -> id, "message" -> "filename and expression are required"|>];
       Continue[]
@@ -94,10 +96,12 @@ Do[
     dimensions = Missing["NotApplicable"];
     Which[
       kind === "figure" && StringEndsQ[ToLowerCase[filename], ".png"],
+        (* RasterSize 直接给出精确像素（不再靠 ImageSize 先按屏幕分辨率栅格化再缩放）；
+           ImageResolution 按官方文档是 PNG 等位图格式的分辨率（dpi），写进 pHYs 并随 Export 生效。 *)
         image = If[Head[value] === Image,
           fitImage[value, width, height],
           Quiet[Check[fitImage[
-            Rasterize[value, "Image", Background -> White, ImageSize -> {width, height}],
+            Rasterize[value, "Image", Background -> White, RasterSize -> {width, height}],
             width, height], $Failed]]
         ];
         If[image === $Failed || Head[image] =!= Image,
@@ -105,7 +109,8 @@ Do[
           Continue[]
         ];
         dimensions = ImageDimensions[image];
-        exported = Quiet[Check[Export[target, image, "PNG"], $Failed]],
+        exported = Quiet[Check[Export[target, Image[image, ImageResolution -> dpi], "PNG",
+          ImageResolution -> dpi], $Failed]],
       kind === "pdf" || StringEndsQ[ToLowerCase[filename], ".pdf"],
         exported = Quiet[Check[Export[target, value, "PDF"], $Failed]],
       kind === "csv" || StringEndsQ[ToLowerCase[filename], ".csv"],

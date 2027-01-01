@@ -165,3 +165,20 @@ def test_launcher_timeout_is_more_generous_than_kernel_budget(tmp_path: Path) ->
                                   timeout=240, launcher_timeout=390)
     assert command[command.index("-timeout") + 1] == "390"
     assert "240" in command
+
+
+def test_compute_code_passes_dpi_as_sixth_argument(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """ComputeCode.wls 分辨率从第 6 个参数读；缺省仍是 200，不改变原有行为。"""
+    adapter = WolframscriptAdapter("wolframscript", default_timeout=30)
+    captured: list[list[str]] = []
+
+    def fake_run(script: str, args: list, **kwargs: object) -> NativeRun:
+        captured.append([script, *[str(item) for item in args]])
+        return NativeRun(ok=True, status="completed", payload={"ok": True})
+
+    monkeypatch.setattr(adapter, "_run", fake_run)
+    adapter.compute_code(tmp_path / "c.wl", tmp_path / "r.json", tmp_path / "f.png", tmp_path, timeout=30)
+    adapter.compute_code(tmp_path / "c.wl", tmp_path / "r.json", tmp_path / "f.png", tmp_path, timeout=30, dpi=300)
+    assert captured[0][0] == "ComputeCode.wls"
+    assert captured[0][-2:] == ["30", "200"]
+    assert captured[1][-2:] == ["30", "300"]

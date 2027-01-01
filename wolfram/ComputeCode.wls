@@ -9,7 +9,7 @@ $scriptDir = If[$InputFileName === "", Directory[], DirectoryName[ExpandFileName
 Get[FileNameJoin[{$scriptDir, "MathematicaSkill.wl"}], CharacterEncoding -> "UTF-8"];
 
 Module[
-  {args, codePath, resultPath, figurePath, workDir, maxSeconds, libraryStatus, lib, started,
+  {args, codePath, resultPath, figurePath, workDir, maxSeconds, dpi, libraryStatus, lib, started,
    value, messages, evaluated, failure, maxChars, resultText, resultHead, resultTeX, truncated,
    figureWritten, figureError, exportMessages},
 
@@ -20,6 +20,9 @@ Module[
   {codePath, resultPath, figurePath, workDir} = Take[args, 4];
   maxSeconds = If[Length[args] >= 5, Quiet[Check[ToExpression[args[[5]]], 120]], 120];
   If[! NumericQ[maxSeconds] || maxSeconds <= 0, maxSeconds = 120];
+  (* 图像导出分辨率由 Python 侧计算参数传入（72-1200），缺省保持原来的 200。 *)
+  dpi = If[Length[args] >= 6, Quiet[Check[ToExpression[args[[6]]], 200]], 200];
+  If[! IntegerQ[dpi] || dpi < 72 || dpi > 1200, dpi = 200];
   If[! FileExistsQ[codePath], msFail["INVALID_TASK", "code file not found: " <> codePath]];
   If[! DirectoryQ[workDir], msFail["INVALID_TASK", "working directory not found: " <> workDir]];
 
@@ -80,7 +83,7 @@ Module[
   If[evaluated && MatchQ[value, _Graphics | _Graphics3D | _Graph | _Image | _Legended],
     Block[{$MessageList = {}},
       figureError = Quiet[Check[
-        Export[figurePath, Rasterize[value, ImageResolution -> 200], "PNG"];
+        Export[figurePath, Rasterize[value, ImageResolution -> dpi], "PNG", ImageResolution -> dpi];
         If[FileExistsQ[figurePath], "", "Export did not create the PNG file"],
         "Rasterize or Export raised a message"
       ]];

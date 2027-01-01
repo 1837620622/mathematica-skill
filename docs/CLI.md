@@ -89,6 +89,7 @@ mathematica-skill compute --file model.wl --working-dir data/ --figure plot.png
 | `--figure` | 结果是图形时复制出 PNG 到这里；已存在则自动加 `-2`，不覆盖 |
 | `--out` | 内部工作目录根路径，默认 `./work/compute` |
 | `--timeout` | 内核执行上限（秒），默认 120 |
+| `--dpi` | 结果是图形时的导出分辨率（72–1200，默认 200）；PNG 的 pHYs 回读与它比对 |
 | `--allow-external` | 允许被策略拦截的调用，降级为 warning 并写进结果 |
 
 返回 JSON：`result`（最后一个表达式的 `InputForm`）、`result_head`、`result_tex`、`truncated`、`messages`、`warnings`、`figure`、`libraries`，以及固定的 `verified: false` 和说明。
@@ -221,6 +222,7 @@ stdio 服务。客户端配置示例：
 | `tasks[].code` | ✔ | Wolfram Language 源码 |
 | `tasks[].checks[]` | | `id` `kind` `expression` `expected` `abs_tol` `rel_tol` |
 | `outputs[].filename` | ✔ | 扁平文件名，扩展名必须匹配 `kind` |
-| `outputs[].width/height` | | 100–20000 像素，PNG 会按此校验 |
+| `outputs[].width/height` | | 100–20000 像素，导出 PNG 的像素尺寸，PNG 会按此校验 |
+| `outputs[].dpi` | | 72–1200，默认 300；写入导出 PNG 的 pHYs 分辨率元数据（每米像素数），校验时回读并与该值比对（容差 0.05 dpi） |
 | `delivery.include` | | 只交付这些 output id |
 | `metadata.deliver_code` | | 为 `true` 时才交付 `.wl` |

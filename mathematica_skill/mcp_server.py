@@ -22,8 +22,13 @@ from .models import example_document
 from .notebook_edit import NotebookEdit, load_edits, run_edit
 from .workflow import RunOptions, build_only, lint_task, plan_task, run_task
 
-PROTOCOL_DEFAULT = "2025-06-18"
-PROTOCOL_SUPPORTED = {"2025-06-18", "2025-03-26", "2024-11-05"}
+# 协议版本按 mcp SDK 2.4.1 的分层：initialize 握手只协商 HANDSHAKE_PROTOCOL_VERSIONS
+# （2024-11-05 / 2025-03-26 / 2025-06-18 / 2025-11-25，最新 LATEST_HANDSHAKE_VERSION = "2025-11-25"）；
+# 请求未知版本时 SDK 服务端回 LATEST_HANDSHAKE_VERSION。2026-07-28 是 MODERN_PROTOCOL_VERSIONS
+# （每请求 _meta 信封，无 initialize 握手，客户端用 server/discover 探测）：本服务对该探测回
+# JSON-RPC -32601，SDK 客户端按 mode=auto 回退到 initialize，拿到下面的 2025-11-25。
+PROTOCOL_DEFAULT = "2025-11-25"
+PROTOCOL_SUPPORTED = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
 
 
 def _tool(name: str, description: str, properties: dict[str, Any], required: list[str] | None = None) -> dict[str, Any]:
@@ -68,6 +73,7 @@ TOOLS: list[dict[str, Any]] = [
            "working_dir": {"type": "string", "description": "Import 相对路径时的基准目录"},
            "figure_path": {"type": "string", "description": "结果是图形时复制出 PNG 的目标路径（.png）"},
            "out_dir": {"type": "string", "description": "内部工作目录根路径"},
+           "dpi": {"type": "integer", "default": 200, "description": "结果是图形时的导出分辨率（72–1200）"},
            "timeout": {"type": "number", "default": 120},
            "allow_external": {"type": "boolean", "default": False}}),
     _tool("mathematica_evaluate_notebook", "用桌面前端执行已有 .nb 并返回结果。",
@@ -138,7 +144,8 @@ def _call(name: str, arguments: dict[str, Any]) -> Any:
         return compute_code(read_code(arguments.get("code"), arguments.get("code_path")),
                             out_dir=arguments.get("out_dir"), timeout=float(arguments.get("timeout", 120)),
                             allow_external=bool(arguments.get("allow_external", False)),
-                            working_dir=arguments.get("working_dir"), figure_path=arguments.get("figure_path"))
+                            working_dir=arguments.get("working_dir"), figure_path=arguments.get("figure_path"),
+                            dpi=arguments.get("dpi", 200))
     if name == "mathematica_evaluate_notebook":
         adapter = _adapter(float(arguments.get("timeout", 240)))
         report = detect(deep_frontend=True, timeout=ENGINE_PROBE_TIMEOUT)

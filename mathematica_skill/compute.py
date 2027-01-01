@@ -41,9 +41,11 @@ def read_code(code: str | None, code_path: str | None) -> str:
 
 def compute_code(code: str, *, out_dir: str | Path | None = None, timeout: float = 120.0,
                  allow_external: bool = False, working_dir: str | Path | None = None,
-                 figure_path: str | Path | None = None) -> dict[str, Any]:
+                 figure_path: str | Path | None = None, dpi: int = 200) -> dict[str, Any]:
     if not code.strip():
         raise InvalidTask("code is empty")
+    if isinstance(dpi, bool) or not isinstance(dpi, int) or not 72 <= dpi <= 1200:
+        raise InvalidTask("dpi must be an integer between 72 and 1200")
     if len(code) > MAX_CODE_CHARS:
         raise InvalidTask(f"code is longer than {MAX_CODE_CHARS} characters; put it in a task file instead")
     syntax = check_syntax(code)
@@ -75,13 +77,13 @@ def compute_code(code: str, *, out_dir: str | Path | None = None, timeout: float
     figure_png = run_dir / "figure.png"
     adapter = WolframscriptAdapter(doctor.wolframscript or doctor.kernel_path, default_timeout=timeout,
                                    kernel_path=doctor.kernel_path)
-    run = adapter.compute_code(code_wl, result_json, figure_png, work or run_dir, timeout=timeout)
+    run = adapter.compute_code(code_wl, result_json, figure_png, work or run_dir, timeout=timeout, dpi=dpi)
     payload = run.payload or {}
     if not run.ok:
         raise MskError(run.error_code or "EVALUATION_FAILED", run.message or "computation failed",
                        details={"messages": payload.get("messages", []), "stderr": run.stderr[-4000:]})
 
-    figure = _figure(payload, figure_png, figure_path)
+    figure = _figure(payload, figure_png, figure_path, dpi)
     warnings = [{"severity": "warning", "code": "POLICY_ALLOWED",
                  "message": f"{item['kind']} allowed by allow_external: {item['match']}"}
                 for item in findings]
@@ -103,13 +105,14 @@ def compute_code(code: str, *, out_dir: str | Path | None = None, timeout: float
     }
 
 
-def _figure(payload: dict[str, Any], figure_png: Path, figure_path: str | Path | None) -> dict[str, Any] | None:
+def _figure(payload: dict[str, Any], figure_png: Path, figure_path: str | Path | None,
+            dpi: int = 200) -> dict[str, Any] | None:
     """图形由 Wolfram 导出；这里只校验 PNG 文件并按需复制，不重绘。"""
     if not payload.get("figure_written"):
         return None
     if not figure_png.is_file():
         raise MskError("PLOT_EXPORT_FAILED", "the kernel reported a figure but no file was written")
-    png = validate_png(figure_png)
+    png = validate_png(figure_png, expected_dpi=dpi)
     if not png.get("ok"):
         raise MskError("PLOT_EXPORT_FAILED", "the exported figure failed the PNG integrity check",
                        details={"png": png})

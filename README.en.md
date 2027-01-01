@@ -178,6 +178,7 @@ Rules:
 - `code` must be runnable Wolfram Language, never pseudocode.
 - `checks` must carry a comparable `expected` and a tolerance; at least one check is required, otherwise `run` stops before the kernel with `CHECKS_EMPTY`.
 - `outputs[].expression` must have been computed by the code above.
+- `outputs[].dpi` (default 300) only sets the print resolution of the PNG: figures are rasterized at exactly `width`×`height` pixels and the dpi is written to the PNG pHYs chunk, which the pipeline reads back and compares with the task value (0.05 dpi tolerance).
 - `sources` are relative paths, copied into an isolated run directory.
 - `delivery.include` selects which outputs reach the client folder.
 

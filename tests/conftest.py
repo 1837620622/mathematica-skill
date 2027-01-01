@@ -77,7 +77,10 @@ exit 1
 
 @pytest.fixture()
 def fake_png(tmp_path: Path) -> Path:
-    """生成一张真实 PNG（用纯标准库写 IHDR/IDAT），用来测只读检查。"""
+    """生成一张真实 PNG（用纯标准库写 IHDR/pHYs/IDAT），用来测只读检查。
+
+    pHYs 写 200 dpi（7874 像素/米），与 compute 的默认导出分辨率一致。
+    """
     import struct
     import zlib
 
@@ -91,7 +94,8 @@ def fake_png(tmp_path: Path) -> Path:
     def chunk(kind: bytes, data: bytes) -> bytes:
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+    phys = struct.pack(">IIB", 7874, 7874, 1)
+    data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"pHYs", phys)
             + chunk(b"IDAT", zlib.compress(bytes(rows), 6)) + chunk(b"IEND", b""))
     path = tmp_path / "figure.png"
     path.write_bytes(data)

@@ -42,9 +42,9 @@ def _stub_kernel(monkeypatch: pytest.MonkeyPatch, payload: dict[str, Any], *, pn
     monkeypatch.setattr(compute, "detect", _engine)
 
     def compute_code(self: WolframscriptAdapter, code_wl: Path, result_json: Path, figure_png: Path,
-                     work_dir: Path, *, timeout: float | None = None) -> NativeRun:
+                     work_dir: Path, *, timeout: float | None = None, dpi: int = 200) -> NativeRun:
         if calls is not None:
-            calls.append({"code": code_wl.read_text(encoding="utf-8"), "work_dir": work_dir})
+            calls.append({"code": code_wl.read_text(encoding="utf-8"), "work_dir": work_dir, "dpi": dpi})
         if png is not None:
             figure_png.write_bytes(png)
         result_json.write_text(json.dumps(payload), encoding="utf-8")
@@ -221,6 +221,40 @@ def test_cli_compute_parses_code_and_figure() -> None:
     assert args.code == "Plot[x, {x, 0, 1}]"
     assert args.figure == "p.png"
     assert args.timeout == 30.0
+    assert args.dpi == 200
+
+
+def test_cli_compute_accepts_dpi() -> None:
+    args = build_parser().parse_args(["compute", "1 + 1", "--dpi", "300"])
+    assert args.dpi == 300
+
+
+def test_compute_passes_dpi_to_kernel(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    calls: list[dict[str, Any]] = []
+    _stub_kernel(monkeypatch, _ok_payload(), calls=calls)
+    compute.compute_code("1 + 1", out_dir=tmp_path, dpi=300)
+    assert calls[0]["dpi"] == 300
+    payload = compute.compute_code("1 + 1", out_dir=tmp_path)
+    assert payload["ok"] is True
+    assert calls[1]["dpi"] == 200
+
+
+@pytest.mark.parametrize("dpi", [0, 71, 1201, 300.5, True, "300"])
+def test_compute_rejects_invalid_dpi(tmp_path: Path, dpi: Any) -> None:
+    with pytest.raises(InvalidTask):
+        compute.compute_code("1 + 1", out_dir=tmp_path, dpi=dpi)
+
+
+def test_compute_checks_figure_dpi_metadata(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                                            fake_png: Path) -> None:
+    _stub_kernel(monkeypatch, _ok_payload(figure_written=True, result_head="Graphics"),
+                 png=fake_png.read_bytes())
+    payload = compute.compute_code("Plot[Sin[x], {x, 0, Pi}]", out_dir=tmp_path / "work")
+    assert abs(payload["figure"]["dpi"] - 200) < 0.05
+    with pytest.raises(MskError) as excinfo:
+        compute.compute_code("Plot[Sin[x], {x, 0, Pi}]", out_dir=tmp_path / "work", dpi=300)
+    assert excinfo.value.code == "PLOT_EXPORT_FAILED"
+    assert any("dpi" in item for item in excinfo.value.details["png"]["errors"])
 
 
 def test_requested_figure_that_cannot_be_exported_is_an_error(monkeypatch: pytest.MonkeyPatch,

@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.1.5 - 2027-01-01
+
+### 修复
+- **`outputs[].dpi` 真的生效**：`ExportGraphics.wls` 以前只 `Export[target, image, "PNG"]`，
+  任务里的 `dpi`（默认 300）被校验、写进 plan 却从不用到。现在矢量图用
+  `Rasterize[..., RasterSize -> {width, height}]` 一次栅格化到精确像素（不再用 `ImageSize` 先按屏幕
+  分辨率栅格化再由 `fitImage` 重采样），导出时用 `Image[image, ImageResolution -> dpi]` 和
+  `Export[..., "PNG", ImageResolution -> dpi]` 把 dpi 写进 PNG 的 pHYs 元数据（依据官方
+  `ImageResolution`/`PNG` 导出文档与 Wolfram 开发者说明）。
+- **`ComputeCode.wls` 的写死分辨率改为参数**：图导出从 `ImageResolution -> 200` 写死值改为读第 6 个
+  参数（`compute_code(..., dpi=200)`、CLI `compute --dpi`、MCP `mathematica_compute.dpi`，72–1200），
+  缺省仍为 200，像素尺寸行为不变；导出 `PNG` 同时带 `ImageResolution -> dpi`。
+- **`plotqa.py` 回读 PNG 的 pHYs**：`read_png` 新增 `pixels_per_meter`/`dpi`，`validate_png` 增
+  `expected_dpi`（容差 0.05 dpi，pHYs 以整数像素/米存储，1 ppm = 0.0254 dpi），`validate_artifacts`
+  按任务 `outputs[].dpi` 比对，缺 pHYs、不是每米单位或数值不符都报 `PNG_INVALID`（消息带原因）；
+  `compute` 的图也按 `--dpi` 回读校验。
+- **MCP 协议版本跟上 SDK**：协议集合加入 `2025-11-25`，默认/回落值从 `2025-06-18` 改为
+  `2025-11-25`（与 mcp SDK 2.4.1 的 `HANDSHAKE_PROTOCOL_VERSIONS`/`LATEST_HANDSHAKE_VERSION` 一致）；
+  `2026-07-28` 属于 SDK 的 modern 时代（每请求 `_meta` 信封、`server/discover` 探测，不走
+  initialize），所以不放进握手集合：SDK 客户端 `mode=auto` 探测 `server/discover` 得到 -32601 后
+  回退 `initialize`，本服务回 `2025-11-25`（本机 SDK 2.4.1 客户端实测）。
+- **`docs/VALIDATION.md` 更新到 v0.1.5**（291 passed / 3 skipped），补上 pHYs 校验与 MCP 版本协商的
+  证据，以及「Wolfram 侧写 dpi 未经真内核验证」的边界说明；`docs/CLI.md` 与中英 README 写明 `dpi` 的
+  实际效果和 `compute --dpi`。
+
+### 测试
+- 新增 `tests/unit/test_mcp_protocol.py`（6 条：版本集合、initialize 协商与回落、stdio 探针、SDK 常量
+  一致性、SDK 真客户端握手），`tests/unit/test_png_resolution.py`（7 条：pHYs 读回、容差、缺 pHYs、
+  非每米单位、任务 dpi 校验），`test_compute.py` 增 dpi 参数与校验 4 条，`test_adapters.py` 增第 6 参数
+  1 条；`tests/conftest.py` 的固定 PNG 带上 200 dpi 的 pHYs。
+
+### 已验证 / 未验证
+- 已验证：本机 Linux（Python 3.12）`pytest` 291 passed、3 skipped，`scripts/check.py` 全过；
+  mcp SDK 2.4.1 真客户端 `mode=auto`/`mode=legacy` 实测协议版本 2025-11-25。
+- 未验证：Wolfram 内核侧实际导出的 PNG 是否带 pHYs（本环境无内核，本机无真机记录）；CI 未装 mcp SDK，
+  SDK 客户端测试在 CI 上 skip。
+
 ## 0.1.4 - 2027-01-01
 
 ### 修复

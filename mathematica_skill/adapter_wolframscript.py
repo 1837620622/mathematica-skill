@@ -133,9 +133,9 @@ class WolframscriptAdapter:
         return self._run("VerifyResults.wls", arguments, timeout=timeout, result_path=result_json)
 
     def compute_code(self, code_wl: Path, result_json: Path, figure_png: Path, work_dir: Path,
-                     *, timeout: float | None = None) -> NativeRun:
+                     *, timeout: float | None = None, dpi: int = 200) -> NativeRun:
         """快速计算：结果走 result.json，和其他脚本一样不依赖 stdout。"""
         effective = float(timeout or self.default_timeout)
-        args: list[str | Path] = [code_wl, result_json, figure_png, work_dir, str(int(effective))]
+        args: list[str | Path] = [code_wl, result_json, figure_png, work_dir, str(int(effective)), str(int(dpi))]
         return self._run("ComputeCode.wls", args, timeout=effective, result_path=result_json,
                          launcher_timeout=effective + 30)

@@ -12,6 +12,9 @@ import struct
 import zlib
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+# PNG 的 pHYs 用整数「每米像素数」存分辨率：1 ppm = 0.0254 dpi，四舍五入误差最多 0.0127 dpi。
+# 容忍 0.05 dpi 覆盖取整、截断；差到 1 dpi 就是写错或没按任务 dpi 写。
+DPI_TOLERANCE = 0.05
 
 
 def _chunks(data: bytes) -> list[tuple[bytes, bytes]]:
@@ -76,6 +79,15 @@ def read_png(path: Path) -> dict[str, object]:
     width, height, depth, color_type, compression, filtering, interlace = struct.unpack(">IIBBBBB", header[:13])
     result.update({"width": width, "height": height, "bit_depth": depth, "color_type": color_type,
                    "interlace": interlace, "valid": True})
+    physics = next((body for kind, body in chunks if kind == b"pHYs"), None)
+    result["pixels_per_meter"] = None
+    result["dpi"] = None
+    if physics is not None and len(physics) >= 9:
+        ppm_x, ppm_y, unit = struct.unpack(">IIB", physics[:9])
+        result["pixels_per_meter"] = [ppm_x, ppm_y]
+        # unit 1 = 米；两向相同时才给出单一 dpi（与本工具输出一致）。
+        if unit == 1 and ppm_x == ppm_y and ppm_x > 0:
+            result["dpi"] = round(ppm_x * 0.0254, 3)
     if compression != 0 or filtering != 0:
         result["valid"] = False
         result["error"] = "unsupported PNG compression/filter method"
@@ -151,13 +163,32 @@ def read_png(path: Path) -> dict[str, object]:
     return result
 
 
-def validate_png(path: str | Path, *, min_width: int = 200, min_height: int = 150) -> dict[str, object]:
+def resolution_error(report: dict[str, object], expected_dpi: int | float) -> str | None:
+    """比较 PNG 的 pHYs 分辨率与期望 dpi；一致返回 None，否则返回原因。"""
+    expected = float(expected_dpi)
+    ppm = report.get("pixels_per_meter")
+    if ppm is None:
+        return f"PNG has no pHYs resolution metadata; expected {expected:g} dpi"
+    dpi = report.get("dpi")
+    if dpi is None:
+        return f"PNG pHYs resolution is not a single dots-per-metre value ({ppm}); expected {expected:g} dpi"
+    if abs(float(dpi) - expected) > DPI_TOLERANCE:
+        return f"PNG resolution {float(dpi):g} dpi does not match expected {expected:g} dpi"
+    return None
+
+
+def validate_png(path: str | Path, *, min_width: int = 200, min_height: int = 150,
+                 expected_dpi: int | float | None = None) -> dict[str, object]:
     target = Path(path)
     report = read_png(target)
     errors: list[str] = []
     warnings: list[str] = []
     if not report.get("valid"):
         errors.append(str(report.get("error") or "invalid PNG"))
+    if expected_dpi is not None:
+        problem = resolution_error(report, expected_dpi)
+        if problem:
+            errors.append(problem)
     width = int(report.get("width") or 0)
     height = int(report.get("height") or 0)
     if width < min_width or height < min_height:

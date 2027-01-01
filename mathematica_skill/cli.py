@@ -111,7 +111,7 @@ def _evaluate(args: argparse.Namespace) -> int:
 def _compute(args: argparse.Namespace) -> int:
     payload = compute_code(read_code(args.code, args.file), out_dir=args.out, timeout=args.timeout,
                            allow_external=args.allow_external, working_dir=args.working_dir,
-                           figure_path=args.figure)
+                           figure_path=args.figure, dpi=args.dpi)
     _emit(payload, True)
     return EXIT_OK
 
@@ -309,6 +309,7 @@ def build_parser() -> argparse.ArgumentParser:
     compute.add_argument("--figure", help="结果是图形时复制出 PNG 到这里（不覆盖已有文件）")
     compute.add_argument("--out", help="内部工作目录根路径")
     compute.add_argument("--timeout", type=float, default=120.0)
+    compute.add_argument("--dpi", type=int, default=200, help="结果是图形时的导出分辨率（72–1200，默认 200）")
     compute.add_argument("--allow-external", action="store_true", help="允许被策略拦截的调用（会写进报告）")
     compute.set_defaults(func=_compute)
 

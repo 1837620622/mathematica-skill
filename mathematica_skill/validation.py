@@ -81,11 +81,17 @@ def validate_artifacts(artifacts_dir: Path, output_specs: list[dict[str, Any]], 
         if suffix == ".png":
             expected_width = int(spec.get("width", 0) or 0)
             expected_height = int(spec.get("height", 0) or 0)
+            expected_dpi = spec.get("dpi")
+            expected_dpi = int(expected_dpi) if isinstance(expected_dpi, (int, float)) and expected_dpi else None
             png = validate_png(path, min_width=max(200, min(expected_width, 400) if expected_width else 200),
-                               min_height=max(150, min(expected_height, 300) if expected_height else 150))
+                               min_height=max(150, min(expected_height, 300) if expected_height else 150),
+                               expected_dpi=expected_dpi)
             record.update(png)
             if not png.get("ok"):
-                report.add("error", "PNG_INVALID", f"PNG failed integrity/content checks: {filename}", filename)
+                detail = "; ".join(str(item) for item in png.get("errors") or [])
+                report.add("error", "PNG_INVALID",
+                           f"PNG failed integrity/content checks: {filename}" + (f" ({detail})" if detail else ""),
+                           filename)
             elif expected_width and expected_height:
                 actual = (int(png.get("width", 0)), int(png.get("height", 0)))
                 if actual != (expected_width, expected_height):
