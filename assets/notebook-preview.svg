@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" role="img" aria-label="Mathematica notebook interface schematic">
+<defs>
+<linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f4f7"/><stop offset="1" stop-color="#e7ebf0"/></linearGradient>
+<linearGradient id="titlebar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0f3"/><stop offset="1" stop-color="#dfe3e8"/></linearGradient>
+<filter id="windows" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1b2430" flood-opacity="0.18"/></filter>
+</defs>
+<rect x="0" y="0" width="1200" height="860" rx="18" fill="url(#desk)"/>
+<rect x="28" y="20" width="1144" height="818" rx="13" fill="#ffffff" filter="url(#windows)"/>
+<path d="M28,33 a13,13 0 0 1 13,-13 H1159 a13,13 0 0 1 13,13 V64 H28 Z" fill="url(#titlebar)"/>
+<circle cx="56" cy="42" r="6.5" fill="#ff5f57"/>
+<circle cx="79" cy="42" r="6.5" fill="#febc2e"/>
+<circle cx="102" cy="42" r="6.5" fill="#28c840"/>
+<text x="600.0" y="47" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="14.5" font-weight="600" fill="#3a3f46">sine-and-its-integral.nb</text>
+<rect x="28" y="64" width="1144" height="30" fill="#f7f8fa"/>
+<line x1="28" y1="94" x2="1172" y2="94" stroke="#e1e5ea" stroke-width="1"/>
+<text x="54" y="84" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#333940">File</text>
+<text x="97.4" y="84" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#333940">Edit</text>
+<text x="140.8" y="84" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#333940">Insert</text>
+<text x="197.4" y="84" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#333940">Format</text>
+<text x="254.0" y="84" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#333940">Cell</text>
+<text x="297.4" y="84" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#333940">Graphics</text>
+<text x="367.2" y="84" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#333940">Evaluation</text>
+<text x="450.2" y="84" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#333940">Palettes</text>
+<text x="520.0" y="84" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#333940">Window</text>
+<text x="576.6" y="84" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#333940">Help</text>
+<rect x="29" y="94" width="1142" height="743" rx="0" fill="#ffffff"/>
+<path d="M28,94 V825 a13,13 0 0 0 13,13 H1159 a13,13 0 0 0 13,-13 V94 Z" fill="#ffffff"/>
+<text x="86" y="142" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="31" font-weight="600" fill="#111315">Sine and its integral</text>
+<path d="M1112,118.0 H1120 V152.0 H1112" fill="none" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="86" y="170" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="15.5" fill="#4a4f57">Calculus</text>
+<path d="M1112,156.0 H1120 V177.0 H1112" fill="none" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1112,161.5 H1120" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round"/>
+<text x="86" y="208" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="23" font-weight="600" fill="#111315">Problem</text>
+<path d="M1112,184.0 H1120 V216.0 H1112" fill="none" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="86" y="238" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="18" font-weight="600" fill="#111315">sine</text>
+<path d="M1112,219.0 H1120 V245.0 H1112" fill="none" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="86" y="267" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="15.5" fill="#23272d">Plot y = sin(x) on [-pi, pi] and compute the exact integral of sin(x) on [0, pi].</text>
+<path d="M1112,251.0 H1120 V275.0 H1112" fill="none" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1112,256.5 H1120" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round"/>
+<text x="86" y="302" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13.5" fill="#5a6069">In[1]:=</text>
+<text x="164.0" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#0033c2" xml:space="preserve">sinePlot</text>
+<text x="240.8" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve"> = </text>
+<text x="269.6" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">Plot</text>
+<text x="308.0" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">[</text>
+<text x="317.6" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">Sin</text>
+<text x="346.4" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">[</text>
+<text x="356.0" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#3f7f55" xml:space="preserve">x</text>
+<text x="365.6" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">]</text>
+<text x="375.2" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">, </text>
+<text x="394.4" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">{</text>
+<text x="404.0" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#3f7f55" xml:space="preserve">x</text>
+<text x="413.6" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">, </text>
+<text x="432.8" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">-</text>
+<text x="442.4" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">Pi</text>
+<text x="461.6" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">, </text>
+<text x="480.8" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">Pi</text>
+<text x="500.0" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">}</text>
+<text x="509.6" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">, </text>
+<text x="528.8" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">Frame</text>
+<text x="576.8" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve"> -&gt; </text>
+<text x="615.2" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">True</text>
+<text x="653.6" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">, </text>
+<text x="672.8" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">FrameLabel</text>
+<text x="768.8" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve"> -&gt; </text>
+<text x="807.2" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">{</text>
+<text x="816.8" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#666666" xml:space="preserve">"x"</text>
+<text x="845.6" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">, </text>
+<text x="864.8" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#666666" xml:space="preserve">"sin x"</text>
+<text x="932.0" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">}</text>
+<text x="941.6" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">]</text>
+<text x="951.2" y="302.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">;</text>
+<text x="164.0" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#0033c2" xml:space="preserve">integralValue</text>
+<text x="288.8" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve"> = </text>
+<text x="317.6" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">Integrate</text>
+<text x="404.0" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">[</text>
+<text x="413.6" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">Sin</text>
+<text x="442.4" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">[</text>
+<text x="452.0" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#3f7f55" xml:space="preserve">x</text>
+<text x="461.6" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">]</text>
+<text x="471.2" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">, </text>
+<text x="490.4" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">{</text>
+<text x="500.0" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#3f7f55" xml:space="preserve">x</text>
+<text x="509.6" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">, </text>
+<text x="528.8" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">0</text>
+<text x="538.4" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">, </text>
+<text x="557.6" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">Pi</text>
+<text x="576.8" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">}</text>
+<text x="586.4" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">]</text>
+<text x="596.0" y="327.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">;</text>
+<text x="164.0" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#0033c2" xml:space="preserve">halfPiValue</text>
+<text x="269.6" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve"> = </text>
+<text x="298.4" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">N</text>
+<text x="308.0" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">[</text>
+<text x="317.6" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">Sin</text>
+<text x="346.4" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">[</text>
+<text x="356.0" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">Pi</text>
+<text x="375.2" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">/</text>
+<text x="384.8" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">2</text>
+<text x="394.4" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">]</text>
+<text x="404.0" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">]</text>
+<text x="413.6" y="352.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#111315" xml:space="preserve">;</text>
+<path d="M1112,280.0 H1120 V366.0 H1112" fill="none" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1112,280.0 l-7,-3.5 l0,7 z" fill="#7d8694"/>
+<text x="86" y="388" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="15.5" fill="#23272d">Output: y = sin(x)</text>
+<path d="M1112,372.0 H1120 V395.0 H1112" fill="none" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1112,377.5 H1120" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round"/>
+<text x="86" y="428" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13.5" fill="#5a6069">In[2]:=</text>
+<text x="164.0" y="428.0" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="16" fill="#0033c2" xml:space="preserve">sinePlot</text>
+<path d="M1112,407.0 H1120 V437.0 H1112" fill="none" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1112,407.0 l-7,-3.5 l0,7 z" fill="#7d8694"/>
+<text x="86" y="472" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="13.5" fill="#5a6069">Out[2]=</text>
+<path d="M1112,444.0 H1120 V781.1 H1112" fill="none" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1126,407.0 H1134 V781.1 H1126" fill="none" stroke="#7d8694" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="172" y="452" width="520" height="325.09270704573544" fill="#ffffff" stroke="#5c626b" stroke-width="1.3"/>
+<line x1="189.76" y1="452" x2="189.76" y2="457.5" stroke="#5c626b" stroke-width="1.1"/>
+<line x1="189.76" y1="777.0927070457354" x2="189.76" y2="771.5927070457354" stroke="#5c626b" stroke-width="1.1"/>
+<text x="189.76" y="797.0927070457354" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#3a3f46">-3</text>
+<line x1="270.51" y1="452" x2="270.51" y2="457.5" stroke="#5c626b" stroke-width="1.1"/>
+<line x1="270.51" y1="777.0927070457354" x2="270.51" y2="771.5927070457354" stroke="#5c626b" stroke-width="1.1"/>
+<text x="270.51" y="797.0927070457354" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#3a3f46">-2</text>
+<line x1="351.25" y1="452" x2="351.25" y2="457.5" stroke="#5c626b" stroke-width="1.1"/>
+<line x1="351.25" y1="777.0927070457354" x2="351.25" y2="771.5927070457354" stroke="#5c626b" stroke-width="1.1"/>
+<text x="351.25" y="797.0927070457354" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#3a3f46">-1</text>
+<line x1="432.00" y1="452" x2="432.00" y2="457.5" stroke="#5c626b" stroke-width="1.1"/>
+<line x1="432.00" y1="777.0927070457354" x2="432.00" y2="771.5927070457354" stroke="#5c626b" stroke-width="1.1"/>
+<text x="432.00" y="797.0927070457354" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#3a3f46">0</text>
+<line x1="512.75" y1="452" x2="512.75" y2="457.5" stroke="#5c626b" stroke-width="1.1"/>
+<line x1="512.75" y1="777.0927070457354" x2="512.75" y2="771.5927070457354" stroke="#5c626b" stroke-width="1.1"/>
+<text x="512.75" y="797.0927070457354" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#3a3f46">1</text>
+<line x1="593.49" y1="452" x2="593.49" y2="457.5" stroke="#5c626b" stroke-width="1.1"/>
+<line x1="593.49" y1="777.0927070457354" x2="593.49" y2="771.5927070457354" stroke="#5c626b" stroke-width="1.1"/>
+<text x="593.49" y="797.0927070457354" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#3a3f46">2</text>
+<line x1="674.24" y1="452" x2="674.24" y2="457.5" stroke="#5c626b" stroke-width="1.1"/>
+<line x1="674.24" y1="777.0927070457354" x2="674.24" y2="771.5927070457354" stroke="#5c626b" stroke-width="1.1"/>
+<text x="674.24" y="797.0927070457354" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#3a3f46">3</text>
+<line x1="172" y1="765.05" x2="177.5" y2="765.05" stroke="#5c626b" stroke-width="1.1"/>
+<line x1="692" y1="765.05" x2="686.5" y2="765.05" stroke="#5c626b" stroke-width="1.1"/>
+<text x="163" y="769.55" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#3a3f46">-1</text>
+<line x1="172" y1="614.55" x2="177.5" y2="614.55" stroke="#5c626b" stroke-width="1.1"/>
+<line x1="692" y1="614.55" x2="686.5" y2="614.55" stroke="#5c626b" stroke-width="1.1"/>
+<text x="163" y="619.05" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#3a3f46">0</text>
+<line x1="172" y1="464.04" x2="177.5" y2="464.04" stroke="#5c626b" stroke-width="1.1"/>
+<line x1="692" y1="464.04" x2="686.5" y2="464.04" stroke="#5c626b" stroke-width="1.1"/>
+<text x="163" y="468.54" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.5" fill="#3a3f46">1</text>
+<polyline points="178.33,614.55 180.28,618.18 182.23,621.82 184.18,625.45 186.14,629.07 188.09,632.69 190.04,636.29 191.99,639.89 193.94,643.46 195.89,647.02 197.84,650.56 199.80,654.09 201.75,657.58 203.70,661.06 205.65,664.50 207.60,667.92 209.55,671.30 211.50,674.65 213.45,677.97 215.41,681.25 217.36,684.49 219.31,687.69 221.26,690.85 223.21,693.96 225.16,697.03 227.11,700.04 229.06,703.01 231.02,705.93 232.97,708.79 234.92,711.60 236.87,714.35 238.82,717.04 240.77,719.68 242.72,722.25 244.68,724.76 246.63,727.20 248.58,729.58 250.53,731.89 252.48,734.13 254.43,736.31 256.38,738.41 258.33,740.44 260.29,742.40 262.24,744.28 264.19,746.08 266.14,747.81 268.09,749.46 270.04,751.04 271.99,752.53 273.94,753.94 275.90,755.27 277.85,756.52 279.80,757.69 281.75,758.77 283.70,759.77 285.65,760.68 287.60,761.51 289.56,762.25 291.51,762.90 293.46,763.47 295.41,763.95 297.36,764.35 299.31,764.66 301.26,764.88 303.21,765.01 305.17,765.05 307.12,765.01 309.07,764.88 311.02,764.66 312.97,764.35 314.92,763.95 316.87,763.47 318.82,762.90 320.78,762.25 322.73,761.51 324.68,760.68 326.63,759.77 328.58,758.77 330.53,757.69 332.48,756.52 334.44,755.27 336.39,753.94 338.34,752.53 340.29,751.04 342.24,749.46 344.19,747.81 346.14,746.08 348.09,744.28 350.05,742.40 352.00,740.44 353.95,738.41 355.90,736.31 357.85,734.13 359.80,731.89 361.75,729.58 363.70,727.20 365.66,724.76 367.61,722.25 369.56,719.68 371.51,717.04 373.46,714.35 375.41,711.60 377.36,708.79 379.31,705.93 381.27,703.01 383.22,700.04 385.17,697.03 387.12,693.96 389.07,690.85 391.02,687.69 392.97,684.49 394.93,681.25 396.88,677.97 398.83,674.65 400.78,671.30 402.73,667.92 404.68,664.50 406.63,661.06 408.58,657.58 410.54,654.09 412.49,650.56 414.44,647.02 416.39,643.46 418.34,639.89 420.29,636.29 422.24,632.69 424.19,629.07 426.15,625.45 428.10,621.82 430.05,618.18 432.00,614.55 433.95,610.91 435.90,607.27 437.85,603.64 439.81,600.02 441.76,596.40 443.71,592.80 445.66,589.21 447.61,585.63 449.56,582.07 451.51,578.53 453.46,575.01 455.42,571.51 457.37,568.04 459.32,564.59 461.27,561.18 463.22,557.79 465.17,554.44 467.12,551.12 469.07,547.84 471.03,544.60 472.98,541.40 474.93,538.25 476.88,535.13 478.83,532.07 480.78,529.05 482.73,526.08 484.69,523.16 486.64,520.30 488.59,517.49 490.54,514.74 492.49,512.05 494.44,509.42 496.39,506.84 498.34,504.34 500.30,501.89 502.25,499.51 504.20,497.20 506.15,494.96 508.10,492.78 510.05,490.68 512.00,488.65 513.95,486.70 515.91,484.81 517.86,483.01 519.81,481.28 521.76,479.63 523.71,478.06 525.66,476.56 527.61,475.15 529.56,473.82 531.52,472.57 533.47,471.41 535.42,470.32 537.37,469.33 539.32,468.41 541.27,467.59 543.22,466.84 545.18,466.19 547.13,465.62 549.08,465.14 551.03,464.74 552.98,464.44 554.93,464.22 556.88,464.08 558.83,464.04 560.79,464.08 562.74,464.22 564.69,464.44 566.64,464.74 568.59,465.14 570.54,465.62 572.49,466.19 574.44,466.84 576.40,467.59 578.35,468.41 580.30,469.33 582.25,470.32 584.20,471.41 586.15,472.57 588.10,473.82 590.06,475.15 592.01,476.56 593.96,478.06 595.91,479.63 597.86,481.28 599.81,483.01 601.76,484.81 603.71,486.70 605.67,488.65 607.62,490.68 609.57,492.78 611.52,494.96 613.47,497.20 615.42,499.51 617.37,501.89 619.32,504.34 621.28,506.84 623.23,509.42 625.18,512.05 627.13,514.74 629.08,517.49 631.03,520.30 632.98,523.16 634.94,526.08 636.89,529.05 638.84,532.07 640.79,535.13 642.74,538.25 644.69,541.40 646.64,544.60 648.59,547.84 650.55,551.12 652.50,554.44 654.45,557.79 656.40,561.18 658.35,564.59 660.30,568.04 662.25,571.51 664.20,575.01 666.16,578.53 668.11,582.07 670.06,585.63 672.01,589.21 673.96,592.80 675.91,596.40 677.86,600.02 679.82,603.64 681.77,607.27 683.72,610.91 685.67,614.55" fill="none" stroke="#5e81b5" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="432.0" y="819.0927070457354" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="15" font-style="italic" fill="#22262c">x</text>
+<text x="126" y="614.5" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="15" font-style="italic" fill="#22262c" transform="rotate(-90 126 614.5)">sin x</text>
+<text x="1176" y="846" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#808a98">Interface schematic &#183; drawn by this repository &#183; not an actual Mathematica screenshot</text>
+<text x="24" y="846" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="11.5" fill="#808a98">mathematica-skill</text>
+</svg>

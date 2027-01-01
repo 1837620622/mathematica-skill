@@ -1,6 +1,6 @@
 # mathematica-skill
 
-<p align="center"><img src="assets/icon-256.png" width="140" alt="mathematica-skill"></p>
+<p align="center"><img src="assets/icon-512.png" width="140" alt="mathematica-skill"></p>
 
 [![ci](https://github.com/1837620622/mathematica-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/1837620622/mathematica-skill/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/1837620622/mathematica-skill)](https://github.com/1837620622/mathematica-skill/releases/latest)
@@ -14,6 +14,10 @@
 **让 Agent 真正控制 Mathematica 干活，而不是生成看起来像结果的图片。**
 
 CLI + MCP + Agent Skill 三个入口共用一条固定链路：自然语言或作业材料 → 可运行、可复算的 `.nb` → Wolfram 原生导出的 PNG/PDF 与数据文件 → 独立复算验收 → 白名单交付。
+
+<p align="center"><img src="assets/notebook-preview.svg" alt="Mathematica 笔记本界面示意图"></p>
+
+*界面示意图，由本仓库绘制，非 Mathematica 实际截图。图中笔记本对应 `examples/01-sine.json` 生成的 `sine-and-its-integral.nb`。*
 
 ## 解决什么问题
 
@@ -34,6 +38,7 @@ CLI + MCP + Agent Skill 三个入口共用一条固定链路：自然语言或�
 ## 工作流程
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#fdf0ee", "primaryTextColor": "#1a1c1f", "primaryBorderColor": "#c0392b", "lineColor": "#8e1c14", "secondaryColor": "#fff6f2", "tertiaryColor": "#ffffff", "edgeLabelBackground": "#fdf0ee", "fontFamily": "Helvetica, Arial, sans-serif"}}}%%
 flowchart TB
     U["题目 / 旧 .nb / CSV / 图片"] --> T["task.json<br/>Wolfram 代码 · checks · outputs · delivery"]
     T --> L["lint<br/>词法检查 + 危险调用策略，默认阻断"]

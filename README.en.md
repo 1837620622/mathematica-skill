@@ -1,6 +1,6 @@
 # mathematica-skill
 
-<p align="center"><img src="assets/icon-256.png" width="140" alt="mathematica-skill"></p>
+<p align="center"><img src="assets/icon-512.png" width="140" alt="mathematica-skill"></p>
 
 [![ci](https://github.com/1837620622/mathematica-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/1837620622/mathematica-skill/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/1837620622/mathematica-skill)](https://github.com/1837620622/mathematica-skill/releases/latest)
@@ -14,6 +14,10 @@
 **Let an agent actually drive Mathematica — not draw a picture that looks like the answer.**
 
 A CLI, an MCP server and an Agent Skill over one fixed pipeline: a task description or course material → a runnable, recomputable `.nb` → native Wolfram PNG/PDF and data files → independent re-computation → whitelisted delivery.
+
+<p align="center"><img src="assets/notebook-preview.svg" alt="Mathematica notebook interface schematic"></p>
+
+*Interface schematic, drawn by this repository — not an actual Mathematica screenshot. The notebook shows what `examples/01-sine.json` produces as `sine-and-its-integral.nb`.*
 
 ## Why this exists
 
@@ -34,6 +38,7 @@ This project closes each of those holes with three rules:
 ## Workflow
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#fdf0ee", "primaryTextColor": "#1a1c1f", "primaryBorderColor": "#c0392b", "lineColor": "#8e1c14", "secondaryColor": "#fff6f2", "tertiaryColor": "#ffffff", "edgeLabelBackground": "#fdf0ee", "fontFamily": "Helvetica, Arial, sans-serif"}}}%%
 flowchart TB
     U["Problem / old .nb / CSV / image"] --> T["task.json<br/>Wolfram code · checks · outputs · delivery"]
     T --> L["lint<br/>lexical checks + risky-call policy, blocked by default"]
