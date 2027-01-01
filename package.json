@@ -1,6 +1,6 @@
 {
   "name": "mathematica-skill",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Native, verifiable Mathematica automation for AI agents: one skill, CLI + MCP. Real Wolfram computation, real .nb notebooks, native 4K figures, independent re-computation gates.",
   "keywords": [
     "mathematica",

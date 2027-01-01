@@ -1,6 +1,6 @@
 # Changelog
 
-## 未发布
+## 0.1.2 - 2027-01-01
 
 ### 修复
 - **`scripts/check.py` 在 Windows 上读 pytest 输出时解码失败**：`run_tests` 以 `text=True` 读取子进程输出但没指定编码，
